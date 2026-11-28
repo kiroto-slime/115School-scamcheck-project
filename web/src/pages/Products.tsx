@@ -45,7 +45,7 @@ export default function Products() {
         ))}
       </div>
       <Section title={t('匿名需求問卷（約 1 分鐘）')}>
-        <form className="grid gap-3 sm:grid-cols-2" onSubmit={submit}>
+        <form className="product-survey grid gap-3 sm:grid-cols-2" onSubmit={submit}>
           <label className="block"><span className="label">{t('你的身分')}</span>
             <select className="input min-h-11" value={f.respondent_role} onChange={(e) => set('respondent_role', e.target.value)}>
               <option value="student">{t('學生')}</option><option value="teacher">{t('教師')}</option><option value="parent">{t('家長')}</option><option value="other">{t('其他')}</option>
