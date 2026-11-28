@@ -10,7 +10,7 @@
   align-items: center;
   min-height: clamp(22rem, 42cqw, 27rem);
   overflow: hidden;
-  border: 1px solid var(--color-slate-200);
+  border: 1px solid #c3c3c3;
   border-radius: 1.25rem;
   background: var(--hero-base);
   box-shadow: var(--panel-shadow);
@@ -20,6 +20,7 @@
   --hero-ink: #f0f5ec;
   --hero-muted: #d6dfd6;
   --hero-fade: #1b211eed;
+  border-color: rgb(255 255 255 / 32%);
 }
 .home-intro {
   position: relative;
@@ -137,4 +138,21 @@
 @container (max-width: 25rem) {
   .parcel-visual { aspect-ratio: 1.57 / 1; }
   .parcel-photo { width: 132%; top: 44%; }
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .home-hero { flex-direction: column; align-items: stretch; }
+  .home-intro { order: 0; width: 100%; padding: .75rem 1.25rem 1rem; }
+  .parcel-visual {
+    position: relative;
+    z-index: 0;
+    width: 100%;
+    min-height: min(53cqw, 25svh, 15rem);
+    aspect-ratio: auto;
+  }
+  .parcel-photo { width: 110%; top: 50%; }
+  .parcel-visual::after { background: linear-gradient(to top, var(--hero-base), transparent 18%); }
+  .home-scene-visual { display: grid; place-items: end; }
+  .home-scene-visual .parcel-photo { height: 100%; background-size: cover; }
+  .home-scene-message { position: relative; inset: auto; margin: .8rem; max-width: min(76%, 20rem); }
 }

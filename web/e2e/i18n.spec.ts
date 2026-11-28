@@ -95,6 +95,40 @@ test('八種語言的公開頁在手機 375px 與桌面都沒有水平捲動', a
   expect(overflow).toEqual([])
 })
 
+test('320px 手機文字放大到 200% 時，八語輪播通知仍完整顯示', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const prefix of ['', '/en', '/ja', '/ko', '/vi', '/id', '/th', '/zh-hans']) {
+    await page.goto(prefix + '/')
+    await page.addStyleTag({ content: 'html { font-size: 200% !important; }' })
+    const dots = page.locator('.home-scene-controls button[aria-current]')
+    for (const index of [1, 2]) {
+      await dots.nth(index).click()
+      await expect(dots.nth(index)).toHaveAttribute('aria-current', 'true')
+      const result = await page.locator('.home-scene-message').evaluate(note => {
+        const photo = note.closest('.parcel-visual')!.getBoundingClientRect()
+        const card = note.getBoundingClientRect()
+        const contains = (outer: DOMRect, inner: DOMRect) =>
+          inner.left >= outer.left - 1 && inner.right <= outer.right + 1 &&
+          inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1
+        const textFits = [...note.children].every(child => {
+          const range = document.createRange()
+          range.selectNodeContents(child)
+          const lines = [...range.getClientRects()]
+          return lines.length > 0 && lines.every(line => contains(card, line))
+        })
+        return {
+          cardFits: contains(photo, card), textFits,
+          fontSize: parseFloat(getComputedStyle(note.querySelector('span')!).fontSize),
+        }
+      })
+      expect(result.fontSize).toBeGreaterThan(26)
+      expect(result.cardFits, prefix + ' 通知卡超出圖片').toBe(true)
+      expect(result.textFits, prefix + ' 通知文字超出卡片').toBe(true)
+    }
+  }
+})
+
 test.describe('小遊戲跟著新語言', () => {
   for (const [lang, script] of [['th', /[฀-๿]/], ['zh-Hans', /开始/]] as const) {
     test(`${lang} 能開啟並顯示對應文字`, async ({ page }) => {
@@ -132,8 +166,9 @@ test('在 /vi/check 從選單改成日文，重新整理後仍是日文', async 
   expect(new URL(page.url()).pathname).toBe('/vi/check')
 })
 
-test('首頁主圖的通知文字在每種語言都留在卡片內', async ({ page }) => {
+test('手機首頁八語輪播皆圖上文下，情境通知留在圖片內', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   const overflow: string[] = []
   for (const prefix of ['', '/en', '/ja', '/ko', '/vi', '/id', '/th', '/zh-hans']) {
     await page.goto(prefix + '/')
@@ -144,6 +179,20 @@ test('首頁主圖的通知文字在每種語言都留在卡片內', async ({ pa
       return [...g.querySelectorAll('text')].map(t => { const b = (t as SVGGraphicsElement).getBBox(); return { left: b.x, right: b.x + b.width, width } })
     })
     parts.forEach((p, i) => { if (p.left < 0 || p.right > p.width) overflow.push(`${prefix || '/'} 第 ${i + 1} 行 ${Math.round(p.left)}–${Math.round(p.right)}`) })
+    const dots = page.locator('.home-scene-controls button[aria-current]')
+    for (let i = 0; i < 3; i++) {
+      await dots.nth(i).click()
+      await expect(dots.nth(i)).toHaveAttribute('aria-current', 'true')
+      await expect(page.locator('.home-headlines p').nth(i)).toBeVisible()
+      const photo = (await page.locator('.parcel-visual').boundingBox())!
+      const intro = (await page.locator('.home-intro').boundingBox())!
+      expect(photo.y + photo.height).toBeLessThanOrEqual(intro.y + 1)
+      if (i > 0) {
+        const note = (await page.locator('.home-scene-message').boundingBox())!
+        expect(note.y).toBeGreaterThanOrEqual(photo.y)
+        expect(note.y + note.height).toBeLessThanOrEqual(photo.y + photo.height + 1)
+      }
+    }
   }
   expect(overflow).toEqual([])
 })

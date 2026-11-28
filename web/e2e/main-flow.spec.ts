@@ -147,6 +147,59 @@ test('首頁輪播可手動切換，手機底列跟隨網址並保留查核草�
   }
 })
 
+test('手機底列會隨底部安全區調整，按鈕與浮動工具維持可用', async ({ page }, info) => {
+  test.skip(info.project.name !== 'iPhone 13 (模擬)', '在行動 Chromium 模擬不同的系統底部安全區')
+  await page.setViewportSize({ width: 440, height: 956 })
+  await page.goto('/')
+  const dock = page.getByRole('navigation', { name: '底部導覽' })
+  await expect(dock).toBeVisible()
+  const session = await page.context().newCDPSession(page)
+  for (const [inset, gap] of [[0, 8], [34, 34], [4, 8]]) {
+    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: inset } })
+    await expect(dock).toHaveCSS('bottom', `${gap}px`)
+    const panel = (await dock.boundingBox())!
+    const screenHeight = await page.evaluate(() => innerHeight)
+    expect(screenHeight - panel.y - panel.height).toBeCloseTo(gap, 0)
+    const links = dock.getByRole('link')
+    await expect(links).toHaveCount(3)
+    for (const link of await links.all()) {
+      const box = (await link.boundingBox())!
+      expect(box.height).toBeGreaterThanOrEqual(44)
+      expect(box.y + box.height).toBeLessThanOrEqual(screenHeight - inset)
+      await link.tap({ trial: true })
+    }
+    const tools = (await page.locator('.floating-tools').boundingBox())!
+    expect(panel.y - tools.y - tools.height).toBeCloseTo(10, 0)
+    await expect(page.locator('html')).toHaveCSS('scroll-padding-bottom', `${gap + panel.height + 8}px`)
+  }
+})
+
+test('手機工具列收合後，底列按鈕下緣點一次就能切頁', async ({ page }, info) => {
+  const iphone = info.project.name === 'iPhone 13 (模擬)'
+  test.skip(!iphone && info.project.name !== 'Pixel 7 (模擬)', '比對兩種直向手機的底列定位')
+  await page.goto('/')
+  if (iphone) {
+    // 桌面 Chromium 缺少 iOS 的平台能力；只指定避讓上限，視窗單位由瀏覽器計算。
+    await page.evaluate(() => document.documentElement.style.setProperty('--mobile-tabs-toolbar-cap', '44px'))
+  }
+  const session = await page.context().newCDPSession(page)
+  await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } })
+  const dock = page.getByRole('navigation', { name: '底部導覽' })
+  for (const [difference, iphoneGap] of [[0, 34], [24, 58], [64, 78], [0, 34]]) {
+    await session.send('Emulation.setSmallViewportHeightDifferenceOverride', { difference })
+    await expect(dock).toHaveCSS('bottom', `${iphone ? iphoneGap : 34}px`)
+    if (difference !== 64) continue
+
+    // 用網頁元素模擬被瀏覽器占用的底緣，讓落進去的觸碰確實無法啟動連結。
+    if (iphone) await page.addStyleTag({ content: 'body::after { content: ""; position: fixed; inset: auto 0 0; height: 78px; z-index: 9999; }' })
+    const box = (await dock.getByRole('link', { name: '查核' }).boundingBox())!
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height - 2)
+    await expect(page).toHaveURL(/\/check$/)
+    await page.goBack()
+    await expect(page).toHaveURL(/\/$/)
+  }
+})
+
 test('導覽選單可用觸控操作（不依賴 hover）', async ({ page }) => {
   await page.goto('/')
   const menu = page.getByRole('button', { name: '選單' })

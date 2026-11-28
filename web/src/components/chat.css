@@ -100,6 +100,8 @@
   position: relative;
   filter: drop-shadow(0 0 1px white) drop-shadow(0 0 1px white);
 }
+:root.dark .support-glass { color: var(--color-slate-800); }
+:root.dark .support-ball svg { filter: drop-shadow(0 1px 1px rgb(10 20 27 / 80%)); }
 @keyframes support-tints {
   0%, 100% { --support-tint-start: rgb(87 213 208 / 34%); --support-tint-end: rgb(190 153 241 / 32%); }
   33% { --support-tint-start: rgb(137 175 246 / 34%); --support-tint-end: rgb(250 164 184 / 32%); }

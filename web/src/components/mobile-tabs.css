@@ -1,12 +1,26 @@
 .mobile-tabs { display: none; }
 
 @media (max-width: 767px) and (orientation: portrait) {
+  :root {
+    --mobile-tabs-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) + var(--mobile-tabs-toolbar-lift, 0px)));
+    --mobile-tabs-clearance: calc(var(--mobile-tabs-height, 50px) + var(--mobile-tabs-bottom));
+  }
+  @supports (height: 100svh) and (height: 100dvh) {
+    :root {
+      --mobile-tabs-toolbar-lift: clamp(0px, 100dvh - 100svh, var(--mobile-tabs-toolbar-cap, 0px));
+    }
+    /* iPhone 瀏覽器收起工具列時，避開點一下會叫回工具列的區域。 */
+    @supports (-webkit-touch-callout: none) {
+      @media (pointer: coarse) and (display-mode: browser) {
+        :root { --mobile-tabs-toolbar-cap: 44px; }
+      }
+    }
+  }
   html:has(.has-mobile-tabs):not(:has([data-mobile-tabs-paused])) {
-    scroll-padding-bottom: calc(var(--mobile-tabs-height, 50px) + 16px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--mobile-tabs-clearance) + 8px);
   }
   .has-mobile-tabs {
     --mobile-tabs-display: grid;
-    --mobile-tabs-clearance: calc(var(--mobile-tabs-height, 50px) + 8px + env(safe-area-inset-bottom, 0px));
   }
   .has-mobile-tabs:has([data-mobile-tabs-paused]) {
     --mobile-tabs-display: none;
@@ -14,7 +28,7 @@
   }
   .has-mobile-tabs .mobile-tabs {
     position: fixed;
-    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    bottom: var(--mobile-tabs-bottom);
     left: max(14px, env(safe-area-inset-left, 0px));
     right: max(14px, env(safe-area-inset-right, 0px));
     z-index: 29;
@@ -30,8 +44,15 @@
     .has-mobile-tabs .mobile-tabs {
       border-color: color-mix(in srgb, var(--control-border) 56%, transparent);
       background: linear-gradient(115deg, rgb(255 255 255 / 22%), transparent 45%, rgb(255 255 255 / 7%)), var(--menu-glass);
-      -webkit-backdrop-filter: blur(20px) saturate(1.38);
-      backdrop-filter: blur(20px) saturate(1.38);
+      -webkit-backdrop-filter: blur(var(--mobile-tabs-blur, 20px)) saturate(1.38);
+      backdrop-filter: blur(var(--mobile-tabs-blur, 20px)) saturate(1.38);
+    }
+    :where(:root:not(.dark)) .has-mobile-tabs .mobile-tabs {
+      background-color: rgb(208 212 216 / 66%);
+      --mobile-tabs-blur: 14px;
+      --mobile-tabs-ink: #1b2a30;
+      --mobile-tabs-selected-ink: color-mix(in srgb, var(--color-teal-800) 80%, #121b1b);
+      --mobile-tabs-selected-fill: color-mix(in srgb, var(--color-teal-100) 60%, transparent);
     }
   }
   .mobile-tabs a {
@@ -44,7 +65,7 @@
     padding: 2px 5px;
     border: 1px solid transparent;
     border-radius: 999px;
-    color: var(--color-slate-600);
+    color: var(--mobile-tabs-ink, var(--color-slate-600));
     font-size: .75rem;
     font-weight: 550;
     line-height: 1.2;
@@ -54,9 +75,9 @@
   }
   .mobile-tabs a:hover { text-decoration: none; }
   .mobile-tabs a[aria-current="page"] {
-    color: var(--color-teal-700);
+    color: var(--mobile-tabs-selected-ink, var(--color-teal-700));
     border-color: color-mix(in srgb, currentColor 65%, transparent);
-    background: color-mix(in srgb, currentColor 12%, transparent);
+    background: var(--mobile-tabs-selected-fill, color-mix(in srgb, currentColor 12%, transparent));
   }
   .mobile-tabs svg { width: 1.125rem; height: 1.125rem; flex: none; }
   .has-mobile-tabs .floating-tools { bottom: max(calc(16px + env(safe-area-inset-bottom, 0px)), calc(var(--mobile-tabs-clearance) + 10px)); }
@@ -68,6 +89,6 @@
   .has-mobile-tabs .mobile-tabs { background: var(--field); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (forced-colors: active) {
-  .has-mobile-tabs .mobile-tabs { background: Canvas; border-color: CanvasText; }
+  .has-mobile-tabs .mobile-tabs { background: Canvas; border-color: CanvasText; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .mobile-tabs a[aria-current="page"] { border-color: Highlight; }
 }
