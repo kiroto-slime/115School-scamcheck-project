@@ -173,8 +173,7 @@
   pointer-events: none;
 }
 .move-controls { position: absolute; bottom: max(12px,3%); left: var(--main-control-inset); display: flex; gap: 12px; }
-.control-btn,
-#game-stage .rank-btn {
+.control-btn {
   width: clamp(48px, 7vw, 64px);
   height: clamp(48px, 7vw, 64px);
   min-width: 48px;
@@ -200,10 +199,21 @@
 .control-btn.is-held { background: rgba(255, 45, 149, .45); border-color: #fff; }
 .control-btn[data-control] { width: var(--main-control-size); height: var(--main-control-size); font-size: clamp(24px,5cqw,38px); }
 .jump-btn[data-control] { position: absolute; right: var(--main-control-inset); bottom: max(12px,3%); font-size: clamp(16px,3cqw,24px); }
-.pause-btn { position: absolute; top: 14%; right: calc(clamp(48px, 7vw, 64px) + 16px); font-size: 14px; }
-#game-stage .rank-btn { position: absolute; top: 14%; right: 8px; z-index: 2; font-size: 20px; }
-.sound-toggle { position: fixed; top: 12px; right: 84px; z-index: 120; font-size: 22px; }
-#game-stage .sound-toggle { position: absolute; top: 14%; right: calc(2 * clamp(48px, 7vw, 64px) + 24px); z-index: 2; }
+
+/* 同一組工具跟著開場、遊戲和結算畫面移動，音效與排行保留相同外觀。 */
+#game-tools { display: flex; flex: none; align-items: center; gap: 8px; }
+#game-tools .control-btn { font-size: 20px; line-height: 1; touch-action: manipulation; }
+.topbar .control-btn, #ex-result .control-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 13px;
+}
+#pause-btn { display: none; }
+#game-stage #pause-btn { display: grid; font-size: 14px; }
+#game-stage #game-tools { position: absolute; top: 14%; right: 8px; z-index: 2; }
+#ex-result #game-tools { position: fixed; top: 12px; right: 14px; }
 
 /* ----- 暫停與排行榜視窗 ----- */
 .ex-modal {
@@ -295,22 +305,6 @@
 .ex-btn.ghost { background: transparent; color: var(--ex-pink); }
 .ex-btn:hover { filter: brightness(1.15); }
 
-/* ----- 右上角排行榜按鈕 ----- */
-.rank-btn {
-  position: fixed;
-  top: 12px;
-  right: 14px;
-  z-index: 120;
-  font: italic 900 15px "Arial Black", Impact, sans-serif;
-  color: #fff;
-  background: var(--ex-pink);
-  border: 2px solid #fff;
-  border-radius: 999px;
-  padding: 6px 14px;
-  cursor: pointer;
-  box-shadow: 0 0 14px rgba(255, 45, 149, .6);
-}
-
 .ex-toast {
   position: fixed;
   left: 50%;
@@ -337,11 +331,11 @@
 .ex-page.playing .topbar { display: none; }
 .ex-page.playing { overflow: hidden; }
 
-.ex-page .topbar { min-height: 64px; padding-right: 72px; }
+.ex-page .topbar { min-height: 64px; padding-block: 8px; justify-content: space-between; flex-wrap: nowrap; }
+.ex-page .brand { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.ex-page .brand-icon { flex: none; }
 
 /* ----- 本機排行榜 ----- */
-.rank-btn { padding: 6px 12px; }
-
 .r-rank { font-weight: bold; color: var(--ex-green); margin: 4px 0 8px; }
 
 .board-wrap { max-height: 40vh; overflow-y: auto; }

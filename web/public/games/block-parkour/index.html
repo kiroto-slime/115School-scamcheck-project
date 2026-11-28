@@ -13,6 +13,11 @@
   <div id="ex-origin">
     <header class="topbar">
       <div class="brand"><span class="brand-icon" aria-hidden="true">📦</span><span id="ex-brand" data-copy="name">小方塊跑酷</span></div>
+      <div id="game-tools">
+        <button type="button" class="control-btn" id="sound-btn" data-copy-title="mute" title="關閉音效" data-copy-label="mute" aria-label="關閉音效" aria-pressed="true">🔊</button>
+        <button type="button" class="control-btn" id="pause-btn" data-copy="pause">暫停</button>
+        <button type="button" class="control-btn" id="rank-btn" data-copy-title="rankTitle" title="本機排行榜" data-copy-label="rankTitle" aria-label="本機排行榜">🏆</button>
+      </div>
     </header>
     <main>
       <section class="screen active" id="screen-intro">
@@ -53,7 +58,6 @@
           <button type="button" class="control-btn" data-control="right" data-copy-label="right" aria-label="向右移動">→</button>
         </div>
         <button type="button" class="control-btn jump-btn" data-control="jump" data-copy-label="jump" aria-label="跳躍" data-copy="jump">跳躍</button>
-        <button type="button" class="control-btn pause-btn" id="pause-btn" data-copy="pause">暫停</button>
       </div>
     </div>
   </section>
@@ -101,9 +105,6 @@
       </div>
     </div>
   </section>
-
-  <button class="rank-btn" id="rank-btn" data-copy-title="rankTitle" title="本機排行榜" data-copy-label="rankTitle" aria-label="本機排行榜">🏆</button>
-  <button type="button" class="control-btn sound-toggle" id="sound-btn" data-copy-title="mute" title="關閉音效" data-copy-label="mute" aria-label="關閉音效" aria-pressed="true">🔊</button>
 
   <!-- EX 排行榜 -->
   <div id="ex-board-modal" class="ex-modal" hidden>

@@ -273,8 +273,7 @@ const Run = {
     $('#ex-pause').hidden = true;
     $('#ex-board-modal').hidden = true;
     $('#ex-game').hidden = false;
-    $('#game-stage').appendChild($('#rank-btn'));
-    $('#game-stage').appendChild($('#sound-btn'));
+    $('#game-stage').appendChild($('#game-tools'));
     Sfx.play('up');
     this.running = true;
     this.last = performance.now();
@@ -528,8 +527,6 @@ const Run = {
     clear = clear || this.hasCleared;
     const alreadyCleared = this.hasCleared;
     this.running = false;
-    document.body.appendChild($('#rank-btn'));
-    document.body.appendChild($('#sound-btn'));
     clearControls();
     $('#ex-pause').hidden = true;
     Sfx.play(clear ? 'up' : 'over');
@@ -550,6 +547,7 @@ const Run = {
     ExBoard.render($('#r-board'), entry.id);
     setTimeout(() => {
       $('#ex-game').hidden = true;
+      $('#ex-result').prepend($('#game-tools'));
       $('#ex-result').hidden = false;
       $('#r-retry').focus();
     }, clear ? 900 : 500);
@@ -873,6 +871,7 @@ window.addEventListener('DOMContentLoaded', () => {
   };
   $('#r-new').onclick = () => {
     $('#ex-result').hidden = true;
+    $('#ex-origin .topbar').appendChild($('#game-tools'));
     $('#ex-origin main').hidden = false;
     document.body.classList.remove('playing');
     $('#ex-name').value = '';

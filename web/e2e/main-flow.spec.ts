@@ -313,6 +313,15 @@ test('小方塊跑酷每百分讀後台題庫，作答與音效只存本機且�
   const toggle = (await page.locator('.sidebar-toggle').boundingBox())!
   expect(Math.abs(brand.y + brand.height / 2 - toggle.y - toggle.height / 2)).toBeLessThan(2)
   const game = page.frameLocator('iframe[title="小方塊跑酷遊戲"]')
+  const bar = (await game.locator('.topbar').boundingBox())!
+  const sound = (await game.locator('#sound-btn').boundingBox())!
+  const rank = (await game.locator('#rank-btn').boundingBox())!
+  expect(sound.width).toBe(rank.width)
+  expect(sound.height).toBe(rank.height)
+  expect(sound.height).toBeGreaterThanOrEqual(44)
+  expect(sound.y).toBe(rank.y)
+  expect(sound.y - bar.y).toBeGreaterThanOrEqual(6)
+  expect(bar.y + bar.height - sound.y - sound.height).toBeGreaterThanOrEqual(6)
   await game.getByRole('button', { name: '關閉音效', exact: true }).click()
   await expect(game.getByRole('button', { name: '開啟音效', exact: true })).toHaveAttribute('aria-pressed', 'false')
   await game.locator('#ex-name').fill('測試玩家')
@@ -421,6 +430,14 @@ test('小方塊跑酷每百分讀後台題庫，作答與音效只存本機且�
     expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true)
   }
   await noHorizontalOverflow(page)
+  await page.evaluate('Run.finish(false, "wrongEnd")')
+  await page.locator('#ex-result #rank-btn').click()
+  await expect(page.locator('#ex-board-modal')).toBeVisible()
+  await page.locator('#board-close').click()
+  await page.locator('#r-new').click()
+  await expect(page.locator('.topbar #rank-btn')).toBeVisible()
+  await expect(page.locator('.topbar #sound-btn')).toBeVisible()
+  await expect(page.locator('#pause-btn')).toBeHidden()
 })
 
 test('閱讀工具不重疊、頂端固定且平順回到真正頂端', async ({ page }) => {
