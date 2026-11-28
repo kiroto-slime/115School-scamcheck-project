@@ -94,6 +94,59 @@ test('研究測驗流程：同意 → 前測 → 輔助 → 後測', async ({ pa
   await noHorizontalOverflow(page)
 })
 
+test('首頁輪播可手動切換，手機底列跟隨網址並保留查核草稿', async ({ page }, info) => {
+  test.skip(info.project.name !== 'Desktop', '同一情境依序核對桌面與 375px 手機')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [1365, 375]) {
+    await page.setViewportSize({ width, height: 812 })
+    await page.goto('/')
+    const hero = page.locator('.home-hero')
+    const next = hero.getByRole('button', { name: '下一個情境' })
+    for (const title of [/包裹地址有誤/, /開通收款/, /急用錢/]) {
+      await expect(hero.locator('.home-lead')).toHaveText(title)
+      await expect(hero.getByRole('link', { name: '開始防詐查核' })).toHaveAttribute('href', '/check')
+      await next.focus()
+      await page.keyboard.press('Enter')
+    }
+    await expect(hero.locator('.home-lead')).toHaveText(/包裹地址有誤/)
+    await noHorizontalOverflow(page)
+    const dock = page.getByRole('navigation', { name: '底部導覽' })
+    if (width === 1365) {
+      await expect(dock).toBeHidden()
+      await expect(page.locator('.desktop-nav').getByRole('link', { name: '防詐查核' })).toBeVisible()
+      continue
+    }
+    const selected = dock.locator('a[aria-current="page"]')
+    await expect(selected).toHaveText('首頁')
+    const links = dock.getByRole('link')
+    await expect(links).toHaveText(['首頁', '查核', '紀錄'])
+    const sizes = await links.evaluateAll(items => items.map(item => {
+      const { width, height } = item.getBoundingClientRect()
+      return { width, height }
+    }))
+    expect(sizes.every(item => Math.abs(item.width - sizes[0].width) <= 1 && item.height === sizes[0].height && item.height >= 44)).toBe(true)
+    await links.nth(1).click()
+    await expect(selected).toHaveText('查核')
+    const draft = page.getByLabel(/貼上可疑訊息/)
+    await draft.fill('本機導覽草稿')
+    await draft.blur()
+    await page.locator('.mobile-menu-toggle').click()
+    await expect(page.locator('#main-nav a')).toHaveCount(5)
+    await expect(page.locator('#main-nav select option')).toHaveCount(8)
+    await links.nth(1).click()
+    await expect(page.locator('#main-nav')).toBeHidden()
+    await expect(draft).toHaveValue('本機導覽草稿')
+    await links.nth(2).click()
+    await expect(selected).toHaveText('紀錄')
+    await page.goBack()
+    await expect(selected).toHaveText('查核')
+    await expect(draft).toHaveValue('本機導覽草稿')
+    await page.goto('/privacy')
+    await expect(links).toHaveCount(3)
+    await expect(selected).toHaveCount(0)
+  }
+})
+
 test('導覽選單可用觸控操作（不依賴 hover）', async ({ page }) => {
   await page.goto('/')
   const menu = page.getByRole('button', { name: '選單' })

@@ -1,0 +1,73 @@
+.mobile-tabs { display: none; }
+
+@media (max-width: 767px) and (orientation: portrait) {
+  html:has(.has-mobile-tabs):not(:has([data-mobile-tabs-paused])) {
+    scroll-padding-bottom: calc(var(--mobile-tabs-height, 50px) + 16px + env(safe-area-inset-bottom, 0px));
+  }
+  .has-mobile-tabs {
+    --mobile-tabs-display: grid;
+    --mobile-tabs-clearance: calc(var(--mobile-tabs-height, 50px) + 8px + env(safe-area-inset-bottom, 0px));
+  }
+  .has-mobile-tabs:has([data-mobile-tabs-paused]) {
+    --mobile-tabs-display: none;
+    --mobile-tabs-clearance: 0px;
+  }
+  .has-mobile-tabs .mobile-tabs {
+    position: fixed;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    left: max(14px, env(safe-area-inset-left, 0px));
+    right: max(14px, env(safe-area-inset-right, 0px));
+    z-index: 29;
+    display: var(--mobile-tabs-display);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 2px;
+    border: 1px solid var(--control-border);
+    border-radius: 999px;
+    background: var(--field);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 65%), 0 5px 17px rgb(19 42 34 / 13%);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .has-mobile-tabs .mobile-tabs {
+      border-color: color-mix(in srgb, var(--control-border) 56%, transparent);
+      background: linear-gradient(115deg, rgb(255 255 255 / 22%), transparent 45%, rgb(255 255 255 / 7%)), var(--menu-glass);
+      -webkit-backdrop-filter: blur(20px) saturate(1.38);
+      backdrop-filter: blur(20px) saturate(1.38);
+    }
+  }
+  .mobile-tabs a {
+    display: flex;
+    min-height: 44px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 2px 5px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--color-slate-600);
+    font-size: .75rem;
+    font-weight: 550;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .mobile-tabs a:hover { text-decoration: none; }
+  .mobile-tabs a[aria-current="page"] {
+    color: var(--color-teal-700);
+    border-color: color-mix(in srgb, currentColor 65%, transparent);
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .mobile-tabs svg { width: 1.125rem; height: 1.125rem; flex: none; }
+  .has-mobile-tabs .floating-tools { bottom: max(calc(16px + env(safe-area-inset-bottom, 0px)), calc(var(--mobile-tabs-clearance) + 10px)); }
+  .has-mobile-tabs .site-footer { padding-bottom: calc(28px + var(--mobile-tabs-clearance)); }
+  .has-mobile-tabs .mobile-nav.is-open { max-height: calc(100dvh - var(--topbar-height, 64px) - 24px - var(--mobile-tabs-clearance)); }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .has-mobile-tabs .mobile-tabs { background: var(--field); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (forced-colors: active) {
+  .has-mobile-tabs .mobile-tabs { background: Canvas; border-color: CanvasText; }
+  .mobile-tabs a[aria-current="page"] { border-color: Highlight; }
+}

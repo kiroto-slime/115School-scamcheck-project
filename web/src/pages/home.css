@@ -34,7 +34,10 @@
   letter-spacing: -.035em;
   text-wrap: balance;
 }
-.home-lead { margin-top: 1rem; font-size: 1.2rem; font-weight: 650; line-height: 1.45; text-wrap: balance; }
+.home-headlines { display: grid; margin-top: 1rem; }
+.home-headlines p { grid-area: 1 / 1; font-size: 1.2rem; font-weight: 650; line-height: 1.45; text-wrap: balance; }
+/* 三句共用同一格，換到較長的譯文時，下面的連結仍留在原位。 */
+.home-lead-spacer { visibility: hidden; }
 .home-description { color: var(--hero-muted); margin-top: .6rem; max-width: 40ch; }
 .home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.1rem; margin-top: 1.25rem; }
 .home-page:lang(ko), .parcel-guide:lang(ko) { word-break: keep-all; }
@@ -51,9 +54,54 @@
   right: 0;
   top: 50%;
   transform: translateY(-50%);
-  background: url('../assets/parcel-day.webp') center / 100% 100% no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
-:root.dark .parcel-photo { background-image: url('../assets/parcel-night.webp'); }
+.parcel-photo-package { background-image: url('../assets/parcel-day.webp'); }
+:root.dark .parcel-photo-package { background-image: url('../assets/parcel-night.webp'); }
+.parcel-photo-marketplace { background-image: url('../assets/marketplace-message.webp'); }
+.parcel-photo-friend { background-image: url('../assets/friend-message.webp'); }
+:root.dark .home-scene-visual .parcel-photo { filter: brightness(.72); }
+.home-scene-message {
+  position: absolute;
+  inset: auto .8rem .8rem auto;
+  z-index: 1;
+  max-width: 60%;
+  display: grid;
+  padding: .45rem .7rem;
+  border: 1px solid var(--color-slate-200);
+  border-radius: .8rem;
+  background: var(--field);
+  color: var(--color-slate-800);
+  box-shadow: var(--panel-shadow);
+  font-size: .85rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.home-scene-message b { color: var(--color-slate-600); font-size: .75rem; }
+.home-scene-controls { display: flex; align-items: center; gap: 2px; margin-top: .65rem; color: var(--hero-muted); }
+.home-scene-controls button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  min-height: 2.15rem;
+  border-radius: .5rem;
+  touch-action: manipulation;
+}
+.home-scene-controls button:hover { background: var(--field); }
+.home-scene-controls button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.home-scene-controls .home-icon { width: 1rem; height: 1rem; }
+.home-scene-dot { width: .33rem; height: .33rem; border-radius: 1rem; background: currentColor; opacity: .55; }
+.home-scene-controls [aria-current="true"] .home-scene-dot { width: 1rem; color: var(--color-teal-700); opacity: 1; }
+@media (forced-colors: active) {
+  .home-scene-dot { forced-color-adjust: none; background: ButtonText; opacity: 1; }
+  .home-scene-controls [aria-current="true"] .home-scene-dot { background: Highlight; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero .parcel-visual { animation: home-photo-in .35s ease-out; }
+  @keyframes home-photo-in { from { opacity: .8; } to { opacity: 1; } }
+}
 .parcel-visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--hero-base) 23%, var(--hero-fade) 39%, transparent 64%); }
 .parcel-screen { display: block; width: 100%; height: 100%; fill: #323c40; font-family: inherit; }
 .parcel-screen-card { fill: #dee1e5; }
@@ -77,7 +125,7 @@
   .home-hero { display: flex; flex-direction: column; align-items: stretch; }
   .home-intro { order: -1; width: 100%; padding: 1.35rem 1.35rem .55rem; }
   .home-intro h1 { font-size: 2.25rem; }
-  .home-lead { margin-top: .65rem; }
+  .home-headlines { margin-top: .65rem; }
   .home-description { max-width: 46ch; }
   .home-actions { margin-top: .8rem; }
   .parcel-visual { position: relative; z-index: 0; width: 100%; aspect-ratio: 2.1 / 1; }

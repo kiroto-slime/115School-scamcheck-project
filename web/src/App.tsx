@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { FloatingTools } from './components/FloatingTools'
 import { AccentMenu } from './components/AccentMenu'
 import { Navigation } from './components/Navigation'
+import { MobileTabBar } from './components/MobileTabBar'
 import { ChatPanel } from './components/ChatPanel'
 import { SupportBall } from './components/SupportBall'
 import Home from './pages/Home'
@@ -76,7 +77,10 @@ function Site() {
   const keyboardOpen = useRef(false)
   const [focusRequest, setFocusRequest] = useState(0)
   const header = useRef<HTMLElement>(null)
+  const mobileMenuButton = useRef<HTMLButtonElement>(null)
   const loc = useLocation()
+  const currentPage = loc.pathname.replace(/\/+$/, '').toLowerCase() || '/'
+  const hasMobileTabs = layout === 'portrait' && currentPage !== '/admin' && currentPage !== '/game'
   useEffect(() => {
     const fragment = document.createDocumentFragment()
     for (const { tag, attrs, text } of pageHead(loc.pathname, t, lang)) {
@@ -137,6 +141,17 @@ function Site() {
   }, [loc.pathname])
 
   useEffect(() => {
+    if (!hasMobileTabs || !open) return
+    const closeMenu = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      mobileMenuButton.current?.focus()
+    }
+    window.addEventListener('keydown', closeMenu)
+    return () => window.removeEventListener('keydown', closeMenu)
+  }, [hasMobileTabs, open])
+
+  useEffect(() => {
     const measure = () => document.documentElement.style.setProperty('--topbar-height', `${header.current?.offsetHeight ?? 64}px`)
     measure()
     if (typeof ResizeObserver === 'undefined') return
@@ -146,7 +161,7 @@ function Site() {
   }, [])
 
   return (
-    <div className={`app-shell ${pinned ? 'nav-pinned' : 'nav-auto'} ${peek ? 'nav-peek' : ''}`}>
+    <div className={`app-shell ${pinned ? 'nav-pinned' : 'nav-auto'} ${peek ? 'nav-peek' : ''}${hasMobileTabs ? ' has-mobile-tabs' : ''}`}>
       <header ref={header} className="topbar">
         <div className="topbar-content">
           <div className="brand-controls">
@@ -165,6 +180,7 @@ function Site() {
             <AccentMenu />
             <ThemeButton />
             <button
+              ref={mobileMenuButton}
               className="header-button mobile-menu-toggle"
               aria-expanded={open}
               aria-controls="main-nav"
@@ -176,7 +192,7 @@ function Site() {
           </div>
         </div>
         {/* 手機：漢堡選單展開 */}
-        <Navigation mobile open={pinned && open} ballEnabled={ballEnabled} onToggleBall={toggleBall} />
+        <Navigation mobile open={pinned && open} omitMobileTabs={hasMobileTabs} ballEnabled={ballEnabled} onToggleBall={toggleBall} />
       </header>
 
       <div className="flex flex-1">
@@ -231,7 +247,8 @@ function Site() {
       </div>
       <FloatingTools pathname={loc.pathname} />
       <LanguageMenu desktop />
-      <SupportBall key={loc.pathname} mobileEnabled={ballEnabled} />
+      {hasMobileTabs && <MobileTabBar pathname={currentPage} onSelect={() => setOpen(false)} />}
+      <SupportBall key={loc.pathname} mobileEnabled={ballEnabled} hasMobileTabs={hasMobileTabs} />
     </div>
   )
 }

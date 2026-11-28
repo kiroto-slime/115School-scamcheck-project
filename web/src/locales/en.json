@@ -719,5 +719,20 @@
   "撤回同意需要提供研究編號。": "Enter your research ID to withdraw consent.",
   "找不到有效的同意紀錄。": "No active consent record was found. Please check your research ID.",
   "識詐數據庫首頁": "ScamCheck home",
-  "網站導覽": "Site navigation"
+  "網站導覽": "Site navigation",
+  "首頁": "Home",
+  "查核": "Check",
+  "紀錄": "History",
+  "上一個情境": "Previous scenario",
+  "下一個情境": "Next scenario",
+  "暫停輪播": "Pause slideshow",
+  "繼續輪播": "Resume slideshow",
+  "情境": "Scenario",
+  "底部導覽": "Bottom navigation",
+  "網拍買家說，要先「開通收款」？": "A buyer says you need to activate payments first?",
+  "買家訊息": "Buyer message",
+  "請先開通收款": "Please activate payments first.",
+  "朋友突然傳訊說急用錢？": "A friend suddenly asks to borrow money?",
+  "朋友傳訊": "Message from a friend",
+  "可以先借我一點錢嗎？": "Could you lend me some money?"
 }

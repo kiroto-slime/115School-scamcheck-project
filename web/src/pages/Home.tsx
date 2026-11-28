@@ -5,13 +5,18 @@ import { useHealth } from '../components/ui'
 import { useLanguage } from '../language'
 import './home.css'
 import { fitFontSize } from '../svgText'
+import { useHomeCarousel } from './useHomeCarousel'
 
-function HomeIcon({ kind }: { kind: 'check' | 'research' | 'parcel' | 'arrow' }) {
+function HomeIcon({ kind }: { kind: 'check' | 'research' | 'parcel' | 'arrow' | 'prev' | 'next' | 'pause' | 'play' }) {
   const paths = {
     check: 'M21 21l-5.1-5.1M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15',
     research: 'M12 5v15M12 5C8 2 4 3 2 4v15c3-2 7-2 10 1 3-3 7-3 10-1V4c-3-1-7-2-10 1',
     parcel: 'm3 7 9-4 9 4v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 5l9 5',
     arrow: 'M4 12h15m-6-6 6 6-6 6',
+    prev: 'm14 6-6 6 6 6',
+    next: 'm10 6 6 6-6 6',
+    pause: 'M8 5v14M16 5v14',
+    play: 'm8 5 11 7-11 7z',
   }
   return <svg className="home-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[kind]} /></svg>
 }
@@ -37,7 +42,7 @@ function ParcelPhoto() {
   const { lang, t } = useLanguage()
   return (
     <div className="parcel-visual" role="img" aria-label={t('窗邊的包裹旁，手機收到一則要求確認地址的通知。')}>
-      <div className="parcel-photo">
+      <div className="parcel-photo parcel-photo-package">
         {/* 通知文字使用與底圖相同的座標系統，縮放和切換語言時仍貼合手機螢幕。 */}
         <svg aria-hidden="true" className="parcel-screen" viewBox="0 0 1536 1024">
           <g transform="matrix(1 .085 -.13 1 1141 385)">
@@ -56,6 +61,49 @@ function ParcelPhoto() {
   )
 }
 
+function HomeHero() {
+  const { t } = useLanguage()
+  const scenes = [
+    { lead: t('收到「包裹地址有誤」的簡訊？') },
+    { lead: t('網拍買家說，要先「開通收款」？'), photo: 'marketplace', title: t('買家訊息'), note: t('請先開通收款') },
+    { lead: t('朋友突然傳訊說急用錢？'), photo: 'friend', title: t('朋友傳訊'), note: t('可以先借我一點錢嗎？') },
+  ]
+  const { index, playing, select, togglePlayback, interaction, onControlKey } = useHomeCarousel(scenes.length)
+  const scene = scenes[index]
+  const playbackLabel = playing ? t('暫停輪播') : t('繼續輪播')
+  return (
+    <section className="home-hero" aria-labelledby="home-title" {...interaction}>
+      {scene.photo ? (
+        <div key={scene.photo} className="parcel-visual home-scene-visual">
+          <div aria-hidden="true" className={`parcel-photo parcel-photo-${scene.photo}`} />
+          <div className="home-scene-message"><b>{scene.title}</b><span>{scene.note}</span></div>
+        </div>
+      ) : <ParcelPhoto />}
+      <div className="home-intro">
+        <h1 id="home-title">{t('識詐數據庫')}</h1>
+        <div className="home-headlines" aria-live={playing ? 'off' : 'polite'}>
+          {scenes.map((s, i) => <p key={i} className={i === index ? 'home-lead' : 'home-lead-spacer'} aria-hidden={i !== index}>{s.lead}</p>)}
+        </div>
+        <p className="home-description">{t('點連結前，先查一查。貼上可疑訊息、截圖或短片，免費查看有哪些地方值得留意。')}</p>
+        <div className="home-actions">
+          <Link to="/check" className="btn-primary"><HomeIcon kind="check" />{t('開始防詐查核')}</Link>
+          <Link to="/research" className="btn-secondary home-research-link"><HomeIcon kind="research" />{t('參加匿名研究測驗')}</Link>
+        </div>
+        <div className="home-scene-controls" role="group" aria-label={t('情境')} onKeyDown={onControlKey}>
+          <button type="button" aria-label={t('上一個情境')} onClick={() => select(index - 1)}><HomeIcon kind="prev" /></button>
+          {scenes.map((s, i) => (
+            <button type="button" key={i} aria-current={i === index} aria-label={`${t('情境')} ${i + 1} · ${s.lead}`} onClick={() => select(i)}>
+              <span className="home-scene-dot" aria-hidden="true" />
+            </button>
+          ))}
+          <button type="button" aria-label={t('下一個情境')} onClick={() => select(index + 1)}><HomeIcon kind="next" /></button>
+          <button type="button" aria-label={playbackLabel} title={playbackLabel} onClick={togglePlayback}><HomeIcon kind={playing ? 'pause' : 'play'} /></button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   const { t } = useLanguage()
   const { health } = useHealth()
@@ -68,18 +116,7 @@ export default function Home() {
 
   return (
     <div className="home-page">
-      <section className="home-hero">
-        <ParcelPhoto />
-        <div className="home-intro">
-          <h1>{t('識詐數據庫')}</h1>
-          <p className="home-lead">{t('收到「包裹地址有誤」的簡訊？')}</p>
-          <p className="home-description">{t('點連結前，先查一查。貼上可疑訊息、截圖或短片，免費查看有哪些地方值得留意。')}</p>
-          <div className="home-actions">
-            <Link to="/check" className="btn-primary"><HomeIcon kind="check" />{t('開始防詐查核')}</Link>
-            <Link to="/research" className="btn-secondary home-research-link"><HomeIcon kind="research" />{t('參加匿名研究測驗')}</Link>
-          </div>
-        </div>
-      </section>
+      <HomeHero />
 
       <section id="parcel-example" aria-labelledby="parcel-example-title" className="card home-guide-preview">
         <span className="home-parcel-icon"><HomeIcon kind="parcel" /></span>

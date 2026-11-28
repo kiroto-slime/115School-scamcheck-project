@@ -8,7 +8,7 @@ const touchDragThreshold = 8
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
 
 /** 小球和對話框使用目前可見範圍，輸入法鍵盤出現或側欄收合時重新定位。 */
-export function SupportBall({ mobileEnabled }: { mobileEnabled: boolean }) {
+export function SupportBall({ mobileEnabled, hasMobileTabs = false }: { mobileEnabled: boolean; hasMobileTabs?: boolean }) {
   const { t } = useLanguage()
   const ball = useRef<HTMLButtonElement>(null)
   const [bounds, setBounds] = useState<{ left: number; top: number; right: number; bottom: number; size: number; toolsTop: number; dock: Point }>()
@@ -23,12 +23,14 @@ export function SupportBall({ mobileEnabled }: { mobileEnabled: boolean }) {
     const column = document.querySelector<HTMLElement>('.content-column')!
     const header = document.querySelector<HTMLElement>('.topbar')!
     const tools = document.querySelector<HTMLElement>('.floating-tools')!
+    const tabs = hasMobileTabs ? document.querySelector<HTMLElement>('.mobile-tabs') : null
     const viewport = window.visualViewport
     const measure = () => {
       const left = viewport?.offsetLeft ?? 0
       const top = viewport?.offsetTop ?? 0
       const right = left + (viewport?.width ?? document.documentElement.clientWidth)
-      const bottom = top + (viewport?.height ?? window.innerHeight)
+      const viewportBottom = top + (viewport?.height ?? window.innerHeight)
+      const bottom = tabs?.offsetHeight ? Math.min(viewportBottom, tabs.getBoundingClientRect().top) : viewportBottom
       const dock = tools.getBoundingClientRect()
       const size = Math.ceil(dock.width * 1.5)
       setBounds({
@@ -42,6 +44,7 @@ export function SupportBall({ mobileEnabled }: { mobileEnabled: boolean }) {
     measure()
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
     for (const element of [column, header, tools]) observer?.observe(element)
+    if (tabs) observer?.observe(tabs)
     window.addEventListener('resize', measure)
     viewport?.addEventListener('resize', measure)
     viewport?.addEventListener('scroll', measure)
@@ -51,7 +54,7 @@ export function SupportBall({ mobileEnabled }: { mobileEnabled: boolean }) {
       viewport?.removeEventListener('resize', measure)
       viewport?.removeEventListener('scroll', measure)
     }
-  }, [])
+  }, [hasMobileTabs])
 
   useLayoutEffect(() => {
     const element = panel.current
@@ -112,7 +115,8 @@ export function SupportBall({ mobileEnabled }: { mobileEnabled: boolean }) {
     skipClick.current = true
     if (!d.moved && Math.hypot(event.clientX - d.start.x, event.clientY - d.start.y) < touchDragThreshold) toggle()
   }
-  return <div className={'support-layer' + (mobileEnabled ? ' mobile-enabled' : '')}>
+  return <div className={'support-layer' + (mobileEnabled ? ' mobile-enabled' : '')}
+    data-mobile-tabs-paused={(mobileEnabled && phase !== 'closed') || undefined}>
     <button ref={ball} className="support-ball" style={{ left: x, top: y, width: size, height: size }}
       aria-label={t('客服問答')} title={t('客服問答')} aria-haspopup="dialog" aria-expanded={phase === 'open'}
       onPointerDown={startDrag} onPointerMove={move} onPointerUp={finishTouch} onLostPointerCapture={event => {

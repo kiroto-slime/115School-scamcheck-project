@@ -2,11 +2,12 @@ import { useRef, type PointerEvent } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useLanguage } from '../language'
 import { LanguageMenu } from './LanguageMenu'
+import { mobileTabIcons } from './MobileTabBar'
 
 const GROUPS = [
   { title: '日常查核', links: [
-    ['/check', '防詐查核', 'M21 21l-5-5M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15'],
-    ['/history', '查核紀錄', 'M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l3 2'],
+    ['/check', '防詐查核', mobileTabIcons['/check']],
+    ['/history', '查核紀錄', mobileTabIcons['/history']],
   ] },
   { title: '參與研究', links: [
     ['/research', '研究測驗', 'M12 5v15M12 5C8 2 4 3 2 4v15c3-2 7-2 10 1 3-3 7-3 10-1V4c-3-1-7-2-10 1'],
@@ -19,8 +20,8 @@ const GROUPS = [
   ] },
 ] as const
 
-export function Navigation({ mobile = false, open = false, ballEnabled, onToggleBall }: {
-  mobile?: boolean; open?: boolean; ballEnabled: boolean; onToggleBall: () => void
+export function Navigation({ mobile = false, open = false, omitMobileTabs = false, ballEnabled, onToggleBall }: {
+  mobile?: boolean; open?: boolean; omitMobileTabs?: boolean; ballEnabled: boolean; onToggleBall: () => void
 }) {
   const nav = useRef<HTMLElement>(null)
   const { t } = useLanguage()
@@ -49,17 +50,19 @@ export function Navigation({ mobile = false, open = false, ballEnabled, onToggle
     <nav ref={nav} id={mobile ? 'main-nav' : undefined} aria-label={t('主選單')}
       className={mobile ? `mobile-nav ${open ? 'is-open' : ''}` : 'desktop-nav'}
       onPointerMove={followPointer} onPointerLeave={reset}>
-      {GROUPS.map((group) => (
-        <div className="nav-group" key={group.title}>
+      {GROUPS.map((group) => {
+        const links = group.links.filter(([to]) => !omitMobileTabs || !Object.hasOwn(mobileTabIcons, to))
+        if (!links.length) return null
+        return <div className="nav-group" key={group.title}>
           <p className="nav-heading">{labels[group.title]}</p>
-          {group.links.map(([to, label, path]) => (
+          {links.map(([to, label, path]) => (
             <NavLink key={to} to={to} className={({ isActive }) => `nav-item ${isActive ? 'is-active' : ''}`}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>
               <span>{labels[label]}</span>
             </NavLink>
           ))}
         </div>
-      ))}
+      })}
       <LanguageMenu />
       <button className="chat-switch" role="switch" aria-checked={ballEnabled} onClick={onToggleBall}>
         {t('顯示客服小球')}<span aria-hidden="true" />

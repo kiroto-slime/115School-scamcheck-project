@@ -317,7 +317,7 @@ export default function Check() {
 
   const tabs: [Mode, string][] = [['text', t('文字訊息')], ['image', t('圖片截圖')], ['video', t('短影片')]]
   return (
-    <form className="check-form space-y-5" onSubmit={submit} noValidate>
+    <form className="check-form space-y-5" data-mobile-tabs-paused={Boolean(busy || file) || undefined} onSubmit={submit} noValidate>
       <h1>{t('防詐查核')}</h1>
       {healthError && !health && <ServiceConnectionError />}
       <div className="card check-workbench space-y-5">

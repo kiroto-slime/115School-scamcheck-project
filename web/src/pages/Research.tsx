@@ -111,7 +111,7 @@ export default function Research() {
 
   const progress = { intro: 0, pre: 1, post_initial: 2, assist: 3, post_assisted: 3, done: 4 }[step]
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-mobile-tabs-paused={(step !== 'done' && (busy || step !== 'intro')) || undefined}>
       <h1>{t('匿名研究測驗')}</h1>
       {healthError && !health && <ServiceConnectionError />}
       {step === 'intro' && health && (
