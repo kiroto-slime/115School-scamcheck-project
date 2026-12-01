@@ -158,16 +158,10 @@ html { scroll-padding-top: calc(var(--topbar-height,64px) + 16px); }
 .input::placeholder { color: var(--placeholder); opacity: 1; }
 input[type=checkbox], input[type=radio] { accent-color: var(--color-teal-700); }
 select.input { max-width: 100%; text-overflow: ellipsis; }
-.product-survey label:has(> select) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; }
-.feedback-scores { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
-.feedback-scores label { position: relative; cursor: pointer; }
-.feedback-scores span { display: grid; place-items: center; min-height: 44px; border: 1px solid var(--control-border); border-radius: .75rem; background: var(--field); }
-.feedback-scores input:checked + span { background: var(--color-teal-700); color: var(--color-white); border-color: var(--color-teal-700); font-weight: 700; }
-.feedback-scores input:focus-visible + span { outline: 2px solid var(--color-teal-600); outline-offset: 2px; }
-@media (min-width: 42rem) { .feedback-scores { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+:is(.product-survey, .site-feedback) label:has(> select) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; }
 @media (forced-colors: none) {
-  .product-survey label:has(> select) > select { grid-area: 2 / 1; appearance: none; padding-inline-end: 2.5rem; }
-  .product-survey label:has(> select)::after {
+  :is(.product-survey, .site-feedback) label:has(> select) > select { grid-area: 2 / 1; appearance: none; padding-inline-end: 2.5rem; }
+  :is(.product-survey, .site-feedback) label:has(> select)::after {
     content: '';
     grid-area: 2 / 1;
     place-self: center end;

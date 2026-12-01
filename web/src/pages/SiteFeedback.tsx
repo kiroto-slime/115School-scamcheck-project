@@ -11,7 +11,7 @@ export default function SiteFeedback() {
   const { t } = useLanguage()
   const { health, error: healthError } = useHealth(true)
   const [feature, setFeature] = useState('')
-  const [rating, setRating] = useState(0)
+  const [rating, setRating] = useState('')
   const [suggestion, setSuggestion] = useState('')
   const [pending, setPending] = useState(false)
   const [received, setReceived] = useState(false)
@@ -40,7 +40,7 @@ export default function SiteFeedback() {
     setError('')
     try {
       const data = {
-        features: [feature], rating, suggestion: text,
+        features: [feature], rating: Number(rating), suggestion: text,
         consent_version: modes.consent_version, research_mode: modes.research_mode,
         content_retention_until: modes.content_retention_until,
       }
@@ -74,25 +74,23 @@ export default function SiteFeedback() {
   return <section className="mx-auto w-full max-w-3xl space-y-4">
     <h1>{t('意見回饋')}</h1>
     {closed ? <Alert>{t('研究資料蒐集已結束。')}</Alert> :
-      <form className="card space-y-6" method="post" onSubmit={submit} aria-busy={pending}>
-        <fieldset disabled={pending}>
-          <legend className="mb-2 font-semibold">{t('你對網站哪個功能最感興趣？')}</legend>
-          <div className="grid grid-cols-2 gap-x-3 sm:grid-cols-3">
-            {Object.entries(featureLabels).map(([id, label]) => <label key={id} className="flex min-h-11 cursor-pointer items-center gap-2">
-              <input type="radio" name="feature" value={id} required checked={feature === id} onChange={() => setFeature(id)} />
-              {t(label)}
-            </label>)}
-          </div>
-        </fieldset>
-        <fieldset disabled={pending}>
-          <legend className="mb-3 font-semibold">{t('如果滿分十分，你會想給網站打幾分？')}</legend>
-          <div className="feedback-scores">
-            {scores.map(score => <label key={score}>
-              <input type="radio" className="sr-only" name="rating" required value={score} checked={rating === score} onChange={() => setRating(score)} />
-              <span>{score}</span>
-            </label>)}
-          </div>
-        </fieldset>
+      <form className="site-feedback card space-y-6" method="post" onSubmit={submit} aria-busy={pending}>
+        <label>
+          <span className="mb-2 font-semibold">{t('你對網站哪個功能最感興趣？')}</span>
+          <select className="input min-h-11" name="feature" required disabled={pending}
+            value={feature} onChange={event => setFeature(event.target.value)}>
+            <option value="" disabled>{t('請選擇功能')}</option>
+            {Object.entries(featureLabels).map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}
+          </select>
+        </label>
+        <label>
+          <span className="mb-2 font-semibold">{t('如果滿分十分，你會想給網站打幾分？')}</span>
+          <select className="input min-h-11" name="rating" required disabled={pending}
+            value={rating} onChange={event => setRating(event.target.value)}>
+            <option value="" disabled>{t('請選擇分數')}</option>
+            {scores.map(score => <option key={score} value={score}>{score}</option>)}
+          </select>
+        </label>
         <div>
           <label htmlFor="feedback-ideas" className="mb-2 block font-semibold">{t('有什麼想法或是我們能為您改善的呢？')}</label>
           <textarea id="feedback-ideas" name="suggestion" className="input" rows={4} required disabled={pending}
