@@ -46,8 +46,17 @@ it('沿用語言網址，點當前頁收起選單並保留查核草稿與網址�
   expect(screen.getByLabelText(/貼上可疑訊息/)).toHaveValue('保留這段草稿')
 })
 
-it.each(['/game', '/admin/'])('在 %s 保留原有的全部漢堡入口', (pathname) => {
-  render(<MemoryRouter initialEntries={[pathname]}><App /></MemoryRouter>)
+it('跑酷直式使用共用底列，漢堡選單保留其他分頁', () => {
+  render(<MemoryRouter initialEntries={['/game']}><App /></MemoryRouter>)
+  const tabs = within(screen.getByRole('navigation', { name: '底部導覽' }))
+  expect(tabs.getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/', '/check', '/history'])
+  const menu = within(document.querySelector<HTMLElement>('#main-nav')!)
+  expect(menu.queryByRole('link', { name: '查核紀錄' })).toBeNull()
+  expect(menu.getByRole('link', { name: '意見回饋' })).toBeInTheDocument()
+})
+
+it('管理頁保留原有的全部漢堡入口', () => {
+  render(<MemoryRouter initialEntries={['/admin/']}><App /></MemoryRouter>)
   expect(screen.queryByRole('navigation', { name: '底部導覽' })).toBeNull()
   expect(within(document.querySelector<HTMLElement>('#main-nav')!).getByRole('link', { name: '查核紀錄' })).toBeInTheDocument()
 })

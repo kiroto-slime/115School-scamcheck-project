@@ -14,6 +14,7 @@ const GROUPS = [
   { title: '參與研究', links: [
     ['/research', '研究測驗', 'M12 5v15M12 5C8 2 4 3 2 4v15c3-2 7-2 10 1 3-3 7-3 10-1V4c-3-1-7-2-10 1'],
     ['/products', '產品與需求', 'M21 11a8 8 0 0 1-8 8H4l-3 3 2-7a8 8 0 1 1 18-4M7 9h10M7 13h6'],
+    ['/feedback', '意見回饋', 'M4 4h16v12H9l-5 4zM8 8h8M8 12h5'],
   ] },
   { title: '關於網站', links: [
     ['/chat', '對話', 'M21 11a9 9 0 0 1-9 9 10 10 0 0 1-4-.8L3 21l1.3-4.5A9 9 0 1 1 21 11zM8 9h8M8 13h5'],
@@ -36,6 +37,7 @@ export function Navigation({ mobile = false, open = false, omitMobileTabs = fals
     查核紀錄: t('查核紀錄'),
     研究測驗: t('研究測驗'),
     產品與需求: t('產品與需求'),
+    意見回饋: t('意見回饋'),
     對話: t('對話'),
     隱私與說明: t('隱私與說明'),
     小遊戲: t('小遊戲'),

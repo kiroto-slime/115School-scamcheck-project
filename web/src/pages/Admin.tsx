@@ -398,7 +398,7 @@ function DataTools({ token, call, dataset, onDone, onError }: { token: string; c
         <p className="text-sm text-slate-600">先看第一頁「查核摘要」：訊息內容（遮蔽後）、可疑網址、多嚴重、AI 的判斷（標示 Gemini 或備援 AI）、問題與建議；11/12 以前的紀錄沒有保存訊息內容。公開或製作教材前，仍須人工檢查並確認同意範圍。</p>
         {busy ? <Spinner label={busy} /> : (
           <div className="flex flex-col gap-2 sm:flex-row">
-            <button className="btn-primary" onClick={exportExcel} disabled={total === 0}>匯出研究資料（.xlsx，將匯出 {total >= 200 ? '200 筆以上' : `${total} 筆`}）</button>
+            <button className="btn-primary" onClick={exportExcel}>匯出研究資料（.xlsx，將匯出 {total >= 200 ? '200 筆以上' : `${total} 筆`}查核及各項研究資料）</button>
             {!confirmBackup && <button className="btn-secondary" onClick={() => setConfirmBackup(true)}>下載完整備份（.json）</button>}
           </div>
         )}

@@ -736,5 +736,19 @@
   "請先開通收款": "Kích hoạt nhận tiền trước nhé.",
   "朋友突然傳訊說急用錢？": "Bạn bè bất ngờ nhắn tin vay tiền gấp?",
   "朋友傳訊": "Tin nhắn từ bạn bè",
-  "可以先借我一點錢嗎？": "Cho mình vay ít tiền nhé?"
+  "可以先借我一點錢嗎？": "Cho mình vay ít tiền nhé?",
+  "意見回饋": "Góp ý",
+  "分享你最感興趣的功能、對網站的評分，以及希望改善的地方。": "Hãy cho chúng tôi biết bạn quan tâm nhất đến tính năng nào, bạn chấm trang web bao nhiêu điểm và muốn cải thiện điều gì.",
+  "送出即表示你同意匿名提供這三項回答，供專題團隊改善網站及校內研究使用。請勿填寫個人資料。": "Khi gửi, bạn đồng ý cung cấp ba câu trả lời dưới hình thức ẩn danh để nhóm dự án cải thiện trang web và phục vụ nghiên cứu trong trường. Vui lòng không nhập thông tin cá nhân.",
+  "請填寫 1～500 字的想法或建議。": "Vui lòng nhập ý tưởng hoặc góp ý dài từ 1 đến 500 ký tự.",
+  "收件資料已更新，請重新確認後送出。": "Thông tin tiếp nhận đã thay đổi. Vui lòng kiểm tra lại trước khi gửi.",
+  "感謝填寫": "Cảm ơn bạn đã góp ý",
+  "我們已收到你的意見回饋。": "Chúng tôi đã nhận được góp ý của bạn.",
+  "你對網站哪個功能最感興趣？": "Bạn quan tâm nhất đến tính năng nào của trang web?",
+  "如果滿分十分，你會想給網站打幾分？": "Bạn chấm trang web bao nhiêu điểm trên thang điểm 10?",
+  "有什麼想法或是我們能為您改善的呢？": "Bạn có ý tưởng nào hoặc muốn chúng tôi cải thiện điều gì?",
+  "已填 {0}／500 字": "{0}/500 ký tự",
+  "回饋最晚保存至 {0}。": "Góp ý của bạn sẽ được lưu chậm nhất đến ngày {0}.",
+  "重試": "Thử lại",
+  "送出意見回饋": "Gửi góp ý"
 }

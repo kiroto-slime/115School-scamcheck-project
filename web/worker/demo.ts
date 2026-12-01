@@ -77,7 +77,7 @@ export async function clearDemo(db: D1Database): Promise<Record<string, number>>
     WHERE c.is_demo = 1 AND a.is_demo = 0 LIMIT 1`).first()
   if (unconfirmed || linkedConsent)
     throw new HttpError(409, 'DEMO 中有使用者查核或來源待確認的舊紀錄，已停止清除。請先備份並確認資料來源。')
-  const tables = ['research_responses', 'consent_records', 'feedback_records', 'research_participants', 'product_survey_responses', 'business_events']
+  const tables = ['research_responses', 'consent_records', 'feedback_records', 'research_participants', 'product_survey_responses', 'business_events', 'site_feedback']
   const out: Record<string, number> = {}
   await db.prepare('DELETE FROM source_results WHERE analysis_id IN (SELECT analysis_id FROM analysis_records WHERE is_demo = 1)').run()
   for (const t of [...tables, 'analysis_records']) out[t] = (await db.prepare(`DELETE FROM ${t} WHERE is_demo = 1`).run()).meta.changes

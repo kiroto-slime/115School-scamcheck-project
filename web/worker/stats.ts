@@ -1,10 +1,25 @@
 /** 研究統計與匯出資料。只計算資料庫中的實際紀錄；沒有資料時回傳 0 / null，不產生假數據。 */
 import { parseJson } from './util'
+import { featureLabels, type FeedbackFeature } from '../shared/site-feedback'
 import { ASSIST_ZH, CATEGORY_ZH, CONSENT_ZH, DECISION_ZH, ERROR_ZH, exportText, FEATURE_ZH, finalLevelOf, MATCH_ZH, MEDIA_ZH, NEED_ZH, originLabel, PHASE_ZH, PRODUCT_ZH, PROVIDER_ZH, readableAnalysis, REASON_ZH, REPLY_ZH, REVIEW_ZH, ROLE_ZH, savedResult, STATUS_ZH, stringsOf, technicalRow, yesNo, zh } from './export-format'
 
 const rate = (num: number, den: number) => (den ? Math.round((num / den) * 10000) / 10000 : null)
 
 interface Resp { research_id: string; experiment_group: string; phase: string; user_decision: string; correctness: number | null; error_type: string | null }
+
+interface SiteFeedbackRow {
+  feature: FeedbackFeature; rating: number; suggestion: string; consent_version: string
+  is_demo: number; submitted_day: string; keep_until: string
+}
+
+export async function listSiteFeedback(db: D1Database, demo?: boolean) {
+  const sql = `SELECT feature,rating,suggestion,consent_version,is_demo,submitted_day,keep_until FROM site_feedback
+    WHERE keep_until >= date('now','+8 hours')`
+  const query = demo === undefined
+    ? db.prepare(sql + ' ORDER BY submitted_day, rowid')
+    : db.prepare(sql + ' AND is_demo = ? ORDER BY submitted_day, rowid').bind(demo ? 1 : 0)
+  return (await query.all<SiteFeedbackRow>()).results
+}
 
 export async function computeStatistics(db: D1Database, demo: boolean) {
   const d = demo ? 1 : 0
@@ -120,6 +135,7 @@ export async function exportData(db: D1Database, demo: boolean): Promise<{ sheet
     (SELECT 1 FROM analysis_records a WHERE a.research_id_nullable = c.research_id AND a.is_demo = ? AND a.consent_research = 1)
     ORDER BY c.consent_time`).bind(d, d).all<any>().then((r) => r.results)
   const surveys = await q<any>('SELECT * FROM product_survey_responses WHERE is_demo = ? ORDER BY created_at')
+  const siteFeedback = await listSiteFeedback(db, demo)
   const yn = yesNo
   const checkCode = workbookCodes('查核')
   const participantCode = workbookCodes('參與者')
@@ -144,6 +160,7 @@ export async function exportData(db: D1Database, demo: boolean): Promise<{ sheet
   const tagRows = Object.entries(st.risk_tag_counts).map(([k, v]) => [`風險特徵次數：${zh(k, FEATURE_ZH)}`, v])
   summary.push(...(tagRows.length ? tagRows : [['風險特徵次數', '無資料']]))
   summary.push(['回饋數', st.feedback.count], ['回饋：有幫助', st.feedback.helpful_yes], ['回饋：沒幫助', st.feedback.helpful_no], ['平均評分', st.feedback.avg_rating ?? '無資料'])
+  summary.push(['網站意見回饋份數', siteFeedback.length])
 
   const sheets: Sheet[] = [
     // 查核時間已是格式化文字，不能列入 dateColumns（否則不會經過 safeCell）
@@ -172,6 +189,9 @@ export async function exportData(db: D1Database, demo: boolean): Promise<{ sheet
       headers: ['資料類型', '問卷編號', '身分', '產品', '價值評分(1-5)', '最需要功能', '教師願意課堂使用', '口頭興趣', '試用意願', '付款意願', '可接受價格', '建立時間'],
       rows: surveys.map((s) => [tag, s.survey_id, zh(s.respondent_role, ROLE_ZH), zh(s.product, PRODUCT_ZH), s.perceived_value, zh(s.most_needed_feature, NEED_ZH), yn(s.teacher_would_use), yn(s.verbal_interest),
         yn(s.trial_intent), yn(s.payment_intent), s.acceptable_price_range === 'free_only' ? '只接受免費' : s.acceptable_price_range, s.created_at]) },
+    { name: '網站意見回饋', dateColumns: [],
+      headers: ['資料類型', '填答日期（臺灣）', '選擇的功能', '網站評分（1–10）', '建議（已遮蔽常見個資）', '同意版本'],
+      rows: siteFeedback.map(r => [tag, r.submitted_day, featureLabels[r.feature], r.rating, r.suggestion, r.consent_version]) },
     { name: '匯出說明', dateColumns: [], headers: ['項目', '說明'], rows: [
       ['閱讀順序', '先看查核摘要的訊息內容、可疑網址、多嚴重、AI 的判斷、有哪些問題、建議怎麼處理，再看查核來源與統計總覽；編號、版本與原始代碼集中在最後一頁「技術欄位」。'],
       ['訊息內容', '僅在使用者同意保存時才有，已遮蔽常見個資；舊紀錄或未同意者顯示「未保存內容」，不還原、不編造。AI 的判斷為當次已保存結果，不再次呼叫 AI；開頭標示回答的 AI（Gemini 失敗時可能是 Workers AI 或 Groq 備援）。'],

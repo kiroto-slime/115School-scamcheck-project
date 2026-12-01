@@ -41,7 +41,9 @@ describe('網站地圖', () => {
     expect(xml).toContain(`<loc>${O}/check</loc>`)
     expect(xml).toContain(`<loc>${O}/zh-hans/check</loc>`)
     expect(xml).toContain(`<loc>${O}/vi/</loc>`)
-    expect(xml.match(/<url>/g)).toHaveLength(8 * 8)
+    expect(xml).toContain(`<loc>${O}/feedback</loc>`)
+    expect(xml).toContain(`<loc>${O}/en/feedback</loc>`)
+    expect(xml.match(/<url>/g)).toHaveLength(9 * 8)
   })
   it('每個網址都附上九個互相標註', () => {
     const first = xml.split('<url>')[1]

@@ -736,5 +736,19 @@
   "請先開通收款": "Aktifkan fitur terima pembayaran dulu, ya.",
   "朋友突然傳訊說急用錢？": "Teman tiba-tiba mengirim pesan untuk meminjam uang?",
   "朋友傳訊": "Pesan dari teman",
-  "可以先借我一點錢嗎？": "Boleh pinjam uang sebentar?"
+  "可以先借我一點錢嗎？": "Boleh pinjam uang sebentar?",
+  "意見回饋": "Masukan",
+  "分享你最感興趣的功能、對網站的評分，以及希望改善的地方。": "Beri tahu kami fitur yang paling Anda minati, penilaian Anda terhadap situs ini, dan hal yang perlu kami perbaiki.",
+  "送出即表示你同意匿名提供這三項回答，供專題團隊改善網站及校內研究使用。請勿填寫個人資料。": "Dengan mengirim, Anda setuju untuk membagikan ketiga jawaban ini secara anonim kepada tim proyek untuk perbaikan situs dan penelitian di sekolah. Jangan cantumkan data pribadi.",
+  "請填寫 1～500 字的想法或建議。": "Tuliskan ide atau saran sepanjang 1–500 karakter.",
+  "收件資料已更新，請重新確認後送出。": "Informasi pengiriman telah berubah. Periksa kembali sebelum mengirim.",
+  "感謝填寫": "Terima kasih atas masukan Anda",
+  "我們已收到你的意見回饋。": "Kami telah menerima masukan Anda.",
+  "你對網站哪個功能最感興趣？": "Fitur situs mana yang paling Anda minati?",
+  "如果滿分十分，你會想給網站打幾分？": "Dari skala 1 hingga 10, berapa nilai yang Anda berikan untuk situs ini?",
+  "有什麼想法或是我們能為您改善的呢？": "Apakah Anda punya ide atau saran tentang hal yang bisa kami perbaiki?",
+  "已填 {0}／500 字": "{0}/500 karakter",
+  "回饋最晚保存至 {0}。": "Masukan Anda akan disimpan paling lama hingga {0}.",
+  "重試": "Coba lagi",
+  "送出意見回饋": "Kirim masukan"
 }

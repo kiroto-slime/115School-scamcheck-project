@@ -9,7 +9,7 @@ import { BACKUP_CATALOG, BACKUP_KEYS, backupAvailable, backupModelsFor, groqMode
 import { calibrateUsage, currentModel, modelStates, siteErrors, siteUsage } from '../aimodels'
 import { adminQuota, refreshQuota, saveQuotaSchedule } from '../quota-sync'
 import { aiMode, AppSettings, saveSettings } from '../settings'
-import { computeStatistics, exportData } from '../stats'
+import { computeStatistics, exportData, listSiteFeedback } from '../stats'
 import { finalLevelOf, originLabel, savedResult } from '../export-format'
 import { redactPii, stripUrlQueries } from '../redact'
 import { audit, HttpError, newId, nowIso, parseJson } from '../util'
@@ -95,6 +95,7 @@ guarded.post('/backup.json', async (c) => {
   const out: Record<string, unknown[]> = {}
   for (const t of tables) out[t] = (await c.env.DB.prepare(`SELECT * FROM ${t}`).all()).results
   out.result_opinions = (await c.env.DB.prepare("SELECT topic,suggestion,submitted_day,keep_until FROM result_opinions WHERE keep_until >= date('now','+8 hours')").all()).results
+  out.site_feedback = await listSiteFeedback(c.env.DB)
   await audit(c.env.DB, c.get('admin'), 'backup')
   return c.json({ exported_at: nowIso(), version: c.env.APP_VERSION, tables: out }, 200, { 'Content-Disposition': `attachment; filename="scamcheck-backup-${nowIso().slice(0, 10)}.json"` })
 })

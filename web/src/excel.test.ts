@@ -20,6 +20,20 @@ describe('Excel 匯出', () => {
     expect(safeCell(3)).toBe(3)
   })
 
+  it('網站意見回饋工作表保留數字評分，建議與公式前綴以文字保存', async () => {
+    const sheets = [{
+      name: '網站意見回饋', dateColumns: [], headers: ['選擇的功能', '網站評分（1–10）', '建議'],
+      rows: [['小遊戲', 10, '=1+1'], ['其他', 2, '@SUM(A1)']],
+    }]
+    const workbook = new ExcelJS.Workbook()
+    await workbook.xlsx.load(await buildWorkbook({ ...data, sheets }))
+    const sheet = workbook.getWorksheet('網站意見回饋')!
+    expect(sheet.getCell('B2').value).toBe(10)
+    expect(sheet.getCell('C2').value).toBe("'=1+1")
+    expect(sheet.getCell('C3').value).toBe("'@SUM(A1)")
+    expect(sheet.getCell('C2').type).toBe(ExcelJS.ValueType.String)
+  })
+
   it('查核摘要頁的訊息內容以 = 開頭時，儲存格值以單引號開頭', async () => {
     const buf = await buildWorkbook({
       exported_at: '2026-11-12T00:00:00Z', label: 't',

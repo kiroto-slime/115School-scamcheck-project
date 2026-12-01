@@ -11,6 +11,7 @@ import { analyze } from './routes/analyze'
 import { research } from './routes/research'
 import { game } from './routes/game'
 import { opinions } from './routes/opinions'
+import { siteFeedback } from './routes/site-feedback'
 import { RULE_VERSION } from './rules'
 import { aiMode, cofactsMode, getSettings, googleMode, LIMITS, virusTotalMode } from './settings'
 import { tw165Meta } from './urlcheck'
@@ -38,7 +39,7 @@ app.use('*', async (c, next) => {
   // 檔案串流、文字查核、名單分片及短心得，由各自的路由核對大小。
   const path = c.req.path
   if (path === '/api/analyze/image') return imageLimit(c, next)
-  if (path === '/api/media/video' || path === '/api/analyze/text' || path === '/api/admin/tw165/shards' || path === '/api/result-opinions') return next()
+  if (path === '/api/media/video' || path === '/api/analyze/text' || path === '/api/admin/tw165/shards' || path === '/api/result-opinions' || path === '/api/site-feedback') return next()
   return formLimit(c, next)
 })
 
@@ -80,6 +81,7 @@ app.get('/health', async (c) => {
 
 app.route('/', analyze)
 app.route('/', opinions)
+app.route('/', siteFeedback)
 app.route('/', game)
 app.route('/', research)
 app.route('/', admin)

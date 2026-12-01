@@ -13,6 +13,7 @@ import Result from './pages/Result'
 import Research from './pages/Research'
 import Privacy from './pages/Privacy'
 import Products from './pages/Products'
+import SiteFeedback from './pages/SiteFeedback'
 import Admin from './pages/Admin'
 import History from './pages/History'
 import Game from './pages/Game'
@@ -80,7 +81,8 @@ function Site() {
   const mobileMenuButton = useRef<HTMLButtonElement>(null)
   const loc = useLocation()
   const currentPage = loc.pathname.replace(/\/+$/, '').toLowerCase() || '/'
-  const hasMobileTabs = layout === 'portrait' && currentPage !== '/admin' && currentPage !== '/game'
+  const feedbackVisit = currentPage === '/feedback' ? loc.key : null
+  const hasMobileTabs = layout === 'portrait' && currentPage !== '/admin'
   useEffect(() => {
     const fragment = document.createDocumentFragment()
     for (const { tag, attrs, text } of pageHead(loc.pathname, t, lang)) {
@@ -138,7 +140,7 @@ function Site() {
     setOpen(false)
     closePeek()
     window.scrollTo(0, 0)
-  }, [loc.pathname])
+  }, [loc.pathname, feedbackVisit])
 
   useEffect(() => {
     if (!hasMobileTabs || !open) return
@@ -230,6 +232,7 @@ function Site() {
               <Route path="/research" element={<Research />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/products" element={<Products />} />
+              <Route path="/feedback" element={<SiteFeedback key={loc.key} />} />
               <Route path="/game" element={<Game />} />
               <Route path="/chat" element={<ChatPanel scope="prevention" />} />
               <Route path="/admin" element={<section lang="zh-Hant">{lang !== 'zh-Hant' && <p className="text-sm" lang={lang}>{t('管理後台使用繁體中文。')}</p>}<Admin /></section>} />

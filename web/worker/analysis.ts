@@ -217,6 +217,7 @@ export async function getRecord(db: D1Database, id: string): Promise<Record<stri
 export async function purgeExpired(db: D1Database, s: AppSettings): Promise<number> {
   const now = nowIso()
   const cutoff = nowIso(-s.research_retention_days * 86_400_000)
+  await db.prepare("DELETE FROM site_feedback WHERE keep_until < date('now','+8 hours')").run()
   const ids = await db.prepare('SELECT analysis_id FROM analysis_records WHERE (expires_at IS NOT NULL AND expires_at < ?) OR created_at < ?').bind(now, cutoff).all<{ analysis_id: string }>()
   const list = ids.results.map((r) => r.analysis_id)
   for (let i = 0; i < list.length; i += 50) {

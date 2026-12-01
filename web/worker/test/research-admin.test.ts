@@ -156,7 +156,7 @@ describe('管理員', () => {
     expect(st.judgement.accuracy).toBeNull()
     expect(st.risk_tag_counts).toEqual({})
     const ex = (await call('/api/admin/export-data', { headers: h })).json
-    expect(ex.sheets.map((s: { name: string }) => s.name)).toEqual(['查核摘要', '統計總覽', '分析紀錄', '查核來源', '研究作答', '風險模式資料集', '同意紀錄', '產品需求問卷', '匯出說明', '技術欄位'])
+    expect(ex.sheets.map((s: { name: string }) => s.name)).toEqual(['查核摘要', '統計總覽', '分析紀錄', '查核來源', '研究作答', '風險模式資料集', '同意紀錄', '產品需求問卷', '網站意見回饋', '匯出說明', '技術欄位'])
     expect(ex.sheets.find((s: { name: string }) => s.name === '研究作答').rows).toEqual([])
     const summary = Object.fromEntries(ex.sheets.find((s: { name: string }) => s.name === '統計總覽').rows)
     expect(summary['有效樣本數（完成前後測）']).toBe(0)

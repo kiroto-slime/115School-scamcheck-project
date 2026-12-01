@@ -28,6 +28,10 @@ const pages: Record<string, PageCopy> = {
     title: msg('防詐教材與產品需求調查'),
     description: msg('比較免費查核工具、防詐教材與案例包、教育報告三種產品構想，透過匿名問卷分享課堂與日常防詐的需求。'),
   },
+  '/feedback': {
+    title: msg('意見回饋'),
+    description: msg('分享你最感興趣的功能、對網站的評分，以及希望改善的地方。'),
+  },
   '/game': {
     title: msg('小方塊跑酷：防詐練習遊戲'),
     description: msg('在手機或電腦上操控小方塊，跑酷途中挑戰防詐練習題、閱讀答案解析。遊戲分數與最近作答保存在自己的瀏覽器。'),

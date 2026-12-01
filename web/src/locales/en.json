@@ -736,5 +736,19 @@
   "請先開通收款": "Please activate payments first.",
   "朋友突然傳訊說急用錢？": "A friend suddenly asks to borrow money?",
   "朋友傳訊": "Message from a friend",
-  "可以先借我一點錢嗎？": "Could you lend me some money?"
+  "可以先借我一點錢嗎？": "Could you lend me some money?",
+  "意見回饋": "Feedback",
+  "分享你最感興趣的功能、對網站的評分，以及希望改善的地方。": "Tell us which feature interests you most, how you would rate the site, and what we could improve.",
+  "送出即表示你同意匿名提供這三項回答，供專題團隊改善網站及校內研究使用。請勿填寫個人資料。": "By submitting, you agree to share these three answers anonymously with the project team for site improvements and school research. Please leave out personal information.",
+  "請填寫 1～500 字的想法或建議。": "Enter an idea or suggestion in 1 to 500 characters.",
+  "收件資料已更新，請重新確認後送出。": "The submission details have changed. Please review them before submitting again.",
+  "感謝填寫": "Thanks for sharing",
+  "我們已收到你的意見回饋。": "We’ve received your feedback.",
+  "你對網站哪個功能最感興趣？": "Which feature of the site interests you most?",
+  "如果滿分十分，你會想給網站打幾分？": "How would you rate the site out of 10?",
+  "有什麼想法或是我們能為您改善的呢？": "Do you have any suggestions? What could we improve?",
+  "已填 {0}／500 字": "{0} / 500 characters",
+  "回饋最晚保存至 {0}。": "We’ll keep your feedback until {0} at the latest.",
+  "重試": "Try again",
+  "送出意見回饋": "Send feedback"
 }

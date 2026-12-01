@@ -72,6 +72,15 @@ export async function saveSettings(db: D1Database, patch: Partial<AppSettings>) 
   const stmts = Object.entries(patch).map(([k, v]) =>
     db.prepare('INSERT INTO app_settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at').bind(k, JSON.stringify(v), now),
   )
+  // 縮短回饋期限立即生效；延長設定時仍履行原先向填答者告知的期限。
+  if (patch.content_retention_until !== undefined) {
+    stmts.push(db.prepare('UPDATE site_feedback SET keep_until = ? WHERE keep_until > ?')
+      .bind(patch.content_retention_until, patch.content_retention_until))
+  }
+  if (patch.research_retention_days !== undefined) {
+    stmts.push(db.prepare(`UPDATE site_feedback SET keep_until = date(submitted_day, ?1)
+      WHERE keep_until > date(submitted_day, ?1)`).bind(`+${patch.research_retention_days} days`))
+  }
   if (stmts.length) await db.batch(stmts)
 }
 
