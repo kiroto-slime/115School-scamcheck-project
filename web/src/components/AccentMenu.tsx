@@ -1,10 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
-import { ACCENTS, useAccent } from '../prefs'
+import { ACCENTS, BACKGROUNDS, type Accent, type Background } from '../prefs'
 import { useLanguage } from '../language'
 
+function SelectedMark() {
+  return (
+    <svg className="accent-check" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+      strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m4 10 4 4 8-8" />
+    </svg>
+  )
+}
+
 /** 右上角配色選單：每個主題用一個左上淺、右下深的斜切小方塊表示；深淺色仍由旁邊的深淺按鈕切換 */
-export function AccentMenu() {
-  const { accent, choose } = useAccent()
+export function AccentMenu({ accent, choose, background, chooseBackground }: {
+  accent: Accent
+  choose: (value: Accent) => void
+  background: Background
+  chooseBackground: (value: Background) => void
+}) {
   const { t } = useLanguage()
   const labels = {
     teal: t('青綠（預設）'),
@@ -15,6 +28,12 @@ export function AccentMenu() {
     mono: t('黑白'),
   }
   const caption = t('配色主題')
+  const styles = {
+    waves: t('防偽波紋'),
+    glass: t('霧光透鏡'),
+    stars: t('查核星圖'),
+    static: t('靜態背景'),
+  }
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
 
@@ -39,14 +58,28 @@ export function AccentMenu() {
       </button>
       {open && (
         <div className="accent-popover" role="menu" aria-label={caption}>
-          {ACCENTS.map((a) => (
-            <button key={a.id} role="menuitemradio" aria-checked={a.id === accent} className="accent-option"
-              onClick={() => { choose(a.id); setOpen(false) }}>
-              <span className="accent-swatch" aria-hidden="true" style={{ background: `linear-gradient(135deg, ${a.swatch[0]} 50%, ${a.swatch[1]} 50%)` }} />
-              <span>{labels[a.id]}</span>
-              {a.id === accent && <span className="ml-auto shrink-0 whitespace-nowrap text-xs text-slate-500">{t('使用中')}</span>}
-            </button>
-          ))}
+          <div role="group" aria-label={caption} className="accent-group">
+            <div className="accent-heading" aria-hidden="true">{caption}</div>
+            {ACCENTS.map((a) => (
+              <button type="button" key={a.id} role="menuitemradio" aria-checked={a.id === accent} className="accent-option"
+                onClick={() => { choose(a.id); setOpen(false) }}>
+                <span className="accent-swatch" aria-hidden="true" style={{ background: `linear-gradient(135deg, ${a.swatch[0]} 50%, ${a.swatch[1]} 50%)` }} />
+                <span>{labels[a.id]}</span>
+                {a.id === accent && <SelectedMark />}
+              </button>
+            ))}
+          </div>
+          <div role="group" aria-label={t('背景樣式')} className="accent-group">
+            <div className="accent-heading" aria-hidden="true">{t('背景樣式')}</div>
+            {BACKGROUNDS.map(value => (
+              <button key={value} type="button" role="menuitemradio" className="accent-option"
+                aria-checked={value === background} onClick={() => { chooseBackground(value); setOpen(false) }}>
+                <span className={`accent-swatch swatch-${value}`} aria-hidden="true" />
+                <span>{styles[value]}</span>
+                {value === background && <SelectedMark />}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { Disclosure } from '../components/Disclosure'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError, formatTime, postJson } from '../api'
 import { Alert, Section, Spinner } from '../components/ui'
@@ -206,13 +207,13 @@ function AnalysisItem({ a, call, onChanged }: { a: any; call: Call; onChanged: (
         <span className="break-words">綜合 {a.final_level ?? a.risk_level}・規則 {a.risk_level}（{a.risk_score ?? '—'}）{a.risk_tags.join(', ')}</span>
       </div>
       {hasContent ? (
-        <details className="rounded-lg bg-slate-50 p-2">
+        <Disclosure className="rounded-lg bg-slate-50 p-2">
           <summary className="cursor-pointer">訊息內容{a.content_edited ? '（已人工編輯）' : ''}</summary>
           <p className="mt-1 whitespace-pre-wrap break-words">{a.content_text}</p>
           {a.content_urls.length > 0 && (
             <ul className="mt-1 space-y-0.5 text-xs">{a.content_urls.map((u: string, i: number) => <li key={i}>網址：<code className="break-all">{u}</code></li>)}</ul>
           )}
-        </details>
+        </Disclosure>
       ) : <p className="text-xs text-slate-500">未保存內容</p>}
       {hasContent && !editing && (
         <div className="flex flex-wrap gap-2">

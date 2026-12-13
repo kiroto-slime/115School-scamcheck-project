@@ -1,5 +1,6 @@
 /** 使用者偏好：深淺色、大字模式。存在瀏覽器（無法存取時就用預設，不影響使用） */
 import { useEffect, useState } from 'react'
+import shield from '../public/favicon.svg?raw'
 
 export type Theme = 'light' | 'dark'
 
@@ -58,15 +59,44 @@ const readAccent = (): Accent => {
   const v = read('accent')
   return ACCENTS.some((a) => a.id === v) ? (v as Accent) : 'teal'
 }
+
+// 分頁和頁首共用原始盾牌。只取內建色票，不把瀏覽器儲存的字串寫進 SVG。
+function brandColor(accent: Accent) {
+  return (ACCENTS.find(item => item.id === accent) ?? ACCENTS[0]).swatch[1]
+}
+export function brandIcon(accent: Accent) {
+  if (accent === 'teal') return '/favicon.svg'
+  const svg = shield.replace(brandColor('teal'), brandColor(accent))
+  return 'data:image/svg+xml,' + encodeURIComponent(svg)
+}
 export function applyAccent(a: Accent) {
   if (a === 'teal') delete document.documentElement.dataset.accent
   else document.documentElement.dataset.accent = a
+  document.documentElement.style.setProperty('--brand-ink', brandColor(a))
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+  const href = brandIcon(a)
+  if (icon && icon.getAttribute('href') !== href) icon.href = href
 }
 export function useAccent() {
   const [accent, setAccent] = useState<Accent>(readAccent)
   useEffect(() => applyAccent(accent), [accent])
   const choose = (a: Accent) => { write('accent', a); setAccent(a) }
   return { accent, choose }
+}
+
+export const BACKGROUNDS = ['waves', 'glass', 'stars', 'static'] as const
+export type Background = typeof BACKGROUNDS[number]
+
+export function useBackground() {
+  const [background, setBackground] = useState<Background>(() => {
+    const saved = read('backgroundStyle')
+    return BACKGROUNDS.find(value => value === saved) ?? 'glass'
+  })
+  const chooseBackground = (value: Background) => {
+    write('backgroundStyle', value)
+    setBackground(value)
+  }
+  return { background, chooseBackground }
 }
 
 /** 在畫面出現前先套用，避免閃一下 */

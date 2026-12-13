@@ -1,3 +1,4 @@
+import { Disclosure } from './Disclosure'
 import { useLanguage } from '../language'
 /** 查核頁的外部服務選項：每個選項一行短字，詳細說明收在「查看更多」裡，用簡單圖示代替長文字 */
 import type { ReactNode } from 'react'
@@ -112,7 +113,7 @@ export function ServiceOptions({ options }: { options: ServiceOption[] }) {
           <SendTags sends={o.sends} />
         </div>
       ))}
-      <details className="rounded-xl bg-slate-50 p-3">
+      <Disclosure className="rounded-xl bg-slate-50 p-3">
         <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-teal-800">{t('查看更多：這些服務會收到什麼？')}</summary>
         <div className="mt-2 space-y-3">
           <FlowDiagram />
@@ -126,7 +127,7 @@ export function ServiceOptions({ options }: { options: ServiceOption[] }) {
           </ul>
           <p className="text-xs text-slate-500">{t('不勾選就不會送出。外部服務的結果可能誤判或漏判，查無資料不代表安全。圖片、影片只有勾選 Gemini 才會原樣送到 Google。')}</p>
         </div>
-      </details>
+      </Disclosure>
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { Disclosure } from '../components/Disclosure'
 import { riskLabel, useLanguage, tc } from '../language'
 import { checkMessage } from '../checkMessages'
 import { useEffect, useRef, useState } from 'react'
@@ -198,13 +199,13 @@ function ResultBody() {
       <ConclusionCard data={data} />
       {data.media?.notes?.map((n) => <Alert key={n} kind="info">{messageText(n)}</Alert>)}
       {data.extracted_text_preview && (
-        <details className="card">
+        <Disclosure className="card">
           <summary className="min-h-11 cursor-pointer py-2 font-medium">{t('查看自動辨識出的文字（只顯示於本次，不會保存）')}</summary>
           <p className="whitespace-pre-wrap break-words text-sm text-slate-700">{data.extracted_text_preview}</p>
-        </details>
+        </Disclosure>
       )}
 
-      <details className="group rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <Disclosure className="group rounded-2xl border border-slate-200 bg-white shadow-sm">
         <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-2xl px-4 py-3 font-medium text-slate-800 hover:bg-slate-50 sm:px-6 [&::-webkit-details-marker]:hidden">
           <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-90" fill="currentColor" aria-hidden="true"><path d="M8 5l10 7-10 7z" /></svg>
           <span className="group-open:hidden">{t('查看完整分析')}</span><span className="hidden group-open:inline">{t('收起完整分析')}</span>
@@ -298,7 +299,7 @@ function ResultBody() {
         {c.matches.length === 0 && <p className="text-sm text-slate-600">{t('本次沒有可引用的外部查核來源。')}</p>}
       </Section>
         </div>
-      </details>
+      </Disclosure>
 
       <section className="card" aria-labelledby="feedback-heading">
         <div className="mx-auto max-w-xl space-y-4 px-2 sm:px-6">

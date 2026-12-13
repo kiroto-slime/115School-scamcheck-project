@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, type PointerEvent } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useLanguage } from '../language'
 import { LanguageMenu } from './LanguageMenu'
@@ -29,6 +29,11 @@ export function Navigation({ mobile = false, open = false, omitMobileTabs = fals
 }) {
   const nav = useRef<HTMLElement>(null)
   const { t } = useLanguage()
+  // 選單淡出時仍在畫面上，收起的當下就要停止接收鍵盤與觸控操作。
+  useLayoutEffect(() => {
+    if (mobile && nav.current) nav.current.inert = !open
+  }, [mobile, open])
+
   const labels: Record<string, string> = {
     日常查核: t('日常查核'),
     參與研究: t('參與研究'),

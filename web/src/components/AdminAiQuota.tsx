@@ -1,3 +1,4 @@
+import { Disclosure } from './Disclosure'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { formatTime } from '../api'
 import { isLocalQuotaAdmin } from '../googleQuotaAuthorization'
@@ -110,14 +111,14 @@ export function AdminAiQuota({ call }: { call: Call }) {
         先按「立即更新」，到 Google AI Studio 核對同一天、同一模型的用量，再選擇間隔啟用自動校準。建議每 30 分鐘更新一次。
       </p>}
       {quota.auto_enabled && !quota.configured && <p className="text-sm">已保留間隔，監控授權補齊前會暫停自動查詢。</p>}
-      {!quota.configured && <details className="rounded-xl border p-3 text-sm">
+      {!quota.configured && <Disclosure className="rounded-xl border p-3 text-sm">
         <summary className="cursor-pointer font-medium">尚未設定 Google 監控授權，如何設定？</summary>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>在網站 Gemini 金鑰所屬的 Google Cloud 專案啟用 Cloud Monitoring API，並授予服務帳戶監控讀取權限。</li>
           <li className="break-words">在 Cloudflare Worker 的「變數與秘密」設定 <code>GOOGLE_MONITORING_PROJECT_ID</code> 和 <code>GOOGLE_MONITORING_CLIENT_EMAIL</code>，並以秘密儲存 <code>GOOGLE_MONITORING_PRIVATE_KEY</code>。</li>
           <li>讓 Worker 設定生效後重新整理本頁，再按「立即更新」。</li>
         </ol>
-      </details>}
+      </Disclosure>}
       <a className="link inline-flex min-h-11 items-center" href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener noreferrer">在 Google AI Studio 查看額度</a>
       {quota.attempted_at && quota.attempted_at !== quota.checked_at && <p className="text-sm">最近查詢於 <time dateTime={quota.attempted_at}>{formatTime(quota.attempted_at)}</time></p>}
       {quota.status === 'error' && <Alert kind="warn">{quota.message || '上次額度校準未完成。按「立即更新」可查看這次的查詢結果。'}</Alert>}

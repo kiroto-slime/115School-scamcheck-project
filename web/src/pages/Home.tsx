@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { PublicFaq } from '../components/PublicGuideContent'
+import { publicFaqText } from '../components/PublicGuideContent'
 import { useHealth } from '../components/ui'
 import { useLanguage } from '../language'
 import './home.css'
 import { fitFontSize } from '../svgText'
+import { HomeGuideCard } from './HomeGuideCard'
 import { useHomeCarousel } from './useHomeCarousel'
+import { useHomeReveal } from './useHomeReveal'
 
 function HomeIcon({ kind }: { kind: 'check' | 'research' | 'parcel' | 'arrow' | 'prev' | 'next' | 'pause' | 'play' }) {
   const paths = {
@@ -65,8 +67,8 @@ function HomeHero() {
   const { t } = useLanguage()
   const scenes = [
     { lead: t('收到「包裹地址有誤」的簡訊？') },
-    { lead: t('網拍買家說，要先「開通收款」？'), photo: 'marketplace', title: t('買家訊息'), note: t('請先開通收款') },
-    { lead: t('朋友突然傳訊說急用錢？'), photo: 'friend', title: t('朋友傳訊'), note: t('可以先借我一點錢嗎？') },
+    { lead: t('網拍買家說，要先「開通收款」？'), photo: 'marketplace' },
+    { lead: t('朋友突然傳訊說急用錢？'), photo: 'friend' },
   ]
   const { index, playing, select, togglePlayback, interaction, onControlKey } = useHomeCarousel(scenes.length)
   const scene = scenes[index]
@@ -76,7 +78,6 @@ function HomeHero() {
       {scene.photo ? (
         <div key={scene.photo} className="parcel-visual home-scene-visual">
           <div aria-hidden="true" className={`parcel-photo parcel-photo-${scene.photo}`} />
-          <div className="home-scene-message"><b>{scene.title}</b><span>{scene.note}</span></div>
         </div>
       ) : <ParcelPhoto />}
       <div className="home-intro">
@@ -107,6 +108,8 @@ function HomeHero() {
 export default function Home() {
   const { t } = useLanguage()
   const { health } = useHealth()
+  const home = useHomeReveal()
+  const faq = publicFaqText(t)
   const limits = health?.limits
   const textLimit = limits?.max_text_chars ?? 10000
   const imageMB = limits?.max_image_mb ?? 10
@@ -115,7 +118,7 @@ export default function Home() {
   const gemini = health?.modes.ai === 'gemini'
 
   return (
-    <div className="home-page">
+    <div className="home-page" ref={home}>
       <HomeHero />
 
       <section id="parcel-example" aria-labelledby="parcel-example-title" className="card home-guide-preview">
@@ -127,25 +130,32 @@ export default function Home() {
         <Link to="/guides/parcel-message" className="home-example-link">{t('閱讀範例')}<HomeIcon kind="arrow" /></Link>
       </section>
 
-      <PublicFaq t={t} />
+      <section className="guide-pair qa" aria-labelledby="check-faq-title">
+        <h2 id="check-faq-title">{faq.heading}</h2>
+        <HomeGuideCard kind="link" title={faq.link.question} brief={t('先別點，請從官方網站或 App 核對。')} open>
+          <p>{faq.link.answer}</p>
+        </HomeGuideCard>
+        <HomeGuideCard kind="privacy" title={faq.privacy.question} brief={t('只有勾選 Gemini 才會傳給 Google。')} open>
+          <p>{faq.privacy.answer}</p>
+        </HomeGuideCard>
+      </section>
 
-      <details className="card home-disclosure">
-        <summary>{t('研究計畫')}</summary>
-        <p>{t('本專題由三重商工資料處理科學生製作。我們想了解哪些詐騙特徵容易被忽略。你會先自行判斷一則模擬訊息，使用指定的查核輔助後，再判斷另一則難度相近的訊息。')}</p>
-        <p>{t('參與前會徵求同意，作答以匿名編號記錄。你可以隨時撤回同意或刪除研究資料。')} <Link to="/privacy">{t('隱私與研究說明')}</Link></p>
-      </details>
-
-      <details className="card home-disclosure">
-        <summary>{t('查看更多：功能與限制')}</summary>
-        <ul className="list-disc space-y-2 pl-5">
-          <li>{t('文字最多 {0} 字。規則分析會標出可疑特徵，你也可以選擇與 Cofacts「真的假的」公開查核資料比對。', textLimit)}</li>
-          <li>{t('圖片支援 JPG、PNG、WebP，上限 {0} MB。', imageMB)}{gemini ? t('選用 Gemini 可讀取圖片及圖中文字，AI 可能判讀錯誤。') : t('AI 未啟用時，請手動輸入圖片中的文字。')}</li>
-          <li>{t('影片支援 MP4、MOV，上限 {0} MB、{1} 秒。', videoMB, seconds)}{gemini ? t('勾選 AI 分析，Gemini 才會分析畫面與聲音。') : t('AI 未啟用時，請手動輸入旁白或畫面重點。')}</li>
-          <li>{t('風險指數（0–100）是規則加權分數，不是詐騙機率或司法認定。Cofacts 查無資料不代表安全，比對到相似訊息也未必是同一事件。')}</li>
-          <li>{t('Google Gemini 需由網站管理者設定。只有你勾選 AI 分析時，內容才會傳給 Google。')}</li>
-          <li>{t('網站架設於 Cloudflare。圖片與影片只做暫時處理。只有同意研究，才會保存遮蔽個資後的研究文字。')}</li>
-        </ul>
-      </details>
+      <div className="guide-pair more">
+        <HomeGuideCard kind="research" title={t('研究計畫')} brief={t('了解測驗流程和匿名作答方式。')}>
+          <p>{t('本專題由三重商工資料處理科學生製作。我們想了解哪些詐騙特徵容易被忽略。你會先自行判斷一則模擬訊息，使用指定的查核輔助後，再判斷另一則難度相近的訊息。')}</p>
+          <p>{t('參與前會徵求同意，作答以匿名編號記錄。你可以隨時撤回同意或刪除研究資料。')} <Link to="/privacy">{t('隱私與研究說明')}</Link></p>
+        </HomeGuideCard>
+        <HomeGuideCard kind="limits" title={t('查看更多：功能與限制')} brief={t('檔案格式、大小與查核範圍。')}>
+          <ul className="list-disc space-y-2 pl-5">
+            <li>{t('文字最多 {0} 字。規則分析會標出可疑特徵，你也可以選擇與 Cofacts「真的假的」公開查核資料比對。', textLimit)}</li>
+            <li>{t('圖片支援 JPG、PNG、WebP，上限 {0} MB。', imageMB)}{gemini ? t('選用 Gemini 可讀取圖片及圖中文字，AI 可能判讀錯誤。') : t('AI 未啟用時，請手動輸入圖片中的文字。')}</li>
+            <li>{t('影片支援 MP4、MOV，上限 {0} MB、{1} 秒。', videoMB, seconds)}{gemini ? t('勾選 AI 分析，Gemini 才會分析畫面與聲音。') : t('AI 未啟用時，請手動輸入旁白或畫面重點。')}</li>
+            <li>{t('風險指數（0–100）是規則加權分數，不是詐騙機率或司法認定。Cofacts 查無資料不代表安全，比對到相似訊息也未必是同一事件。')}</li>
+            <li>{t('Google Gemini 需由網站管理者設定。只有你勾選 AI 分析時，內容才會傳給 Google。')}</li>
+            <li>{t('網站架設於 Cloudflare。圖片與影片只做暫時處理。只有同意研究，才會保存遮蔽個資後的研究文字。')}</li>
+          </ul>
+        </HomeGuideCard>
+      </div>
     </div>
   )
 }

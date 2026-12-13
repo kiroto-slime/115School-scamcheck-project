@@ -1,4 +1,23 @@
 .home-page { display: grid; gap: 1rem; min-width: 0; container-type: inline-size; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .home-page [data-waiting]:not(:focus-within) { opacity: 0; pointer-events: none; }
+  .home-page [data-arriving] { animation: home-arrive 598ms cubic-bezier(.22,.72,.22,1) backwards; }
+  .guide-pair [data-arriving] {
+    --rise: 20px;
+    animation-duration: 820ms;
+    animation-timing-function: cubic-bezier(.28,.18,.26,1);
+    animation-delay: var(--arrival-delay, 0ms);
+  }
+  .guide-pair details { --arrival-delay: 80ms; }
+  .guide-pair details + details { --arrival-delay: 180ms; }
+  @container (width <= 43rem) {
+    .guide-pair [data-arriving] { animation-duration: 880ms; }
+    .guide-pair details { --arrival-delay: 110ms; }
+    .guide-pair details + details { --arrival-delay: 190ms; }
+  }
+  .home-page [data-arriving]:focus-within { animation-duration: 0s; animation-delay: 0s; }
+  @keyframes home-arrive { from { opacity: 0; transform: translateY(var(--rise, 14px)); } }
+}
 .home-hero {
   --hero-base: #f5f3ee;
   --hero-ink: #202f28;
@@ -64,23 +83,6 @@
 .parcel-photo-marketplace { background-image: url('../assets/marketplace-message.webp'); }
 .parcel-photo-friend { background-image: url('../assets/friend-message.webp'); }
 :root.dark .home-scene-visual .parcel-photo { filter: brightness(.72); }
-.home-scene-message {
-  position: absolute;
-  inset: auto .8rem .8rem auto;
-  z-index: 1;
-  max-width: 60%;
-  display: grid;
-  padding: .45rem .7rem;
-  border: 1px solid var(--color-slate-200);
-  border-radius: .8rem;
-  background: var(--field);
-  color: var(--color-slate-800);
-  box-shadow: var(--panel-shadow);
-  font-size: .85rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.home-scene-message b { color: var(--color-slate-600); font-size: .75rem; }
 .home-scene-controls { display: flex; align-items: center; gap: 2px; margin-top: .65rem; color: var(--hero-muted); }
 .home-scene-controls button {
   display: grid;
@@ -152,7 +154,5 @@
   }
   .parcel-photo { width: 110%; top: 50%; }
   .parcel-visual::after { background: linear-gradient(to top, var(--hero-base), transparent 18%); }
-  .home-scene-visual { display: grid; place-items: end; }
   .home-scene-visual .parcel-photo { height: 100%; background-size: cover; }
-  .home-scene-message { position: relative; inset: auto; margin: .8rem; max-width: min(76%, 20rem); }
 }

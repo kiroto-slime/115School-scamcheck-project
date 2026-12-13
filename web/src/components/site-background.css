@@ -1,0 +1,76 @@
+.app-shell { isolation: isolate; }
+.site-background {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  opacity: .76;
+}
+.app-shell:has(.site-background) .site-footer {
+  background-color: color-mix(in srgb, var(--color-slate-50) 78%, transparent);
+}
+/* 桌面導覽文字直接疊在底色上，逐漸降低靠近側欄的線條對比。 */
+@media (min-width: 768px) {
+  .nav-pinned .site-background {
+    mask-image: linear-gradient(to right, #0002 0, #0003 208px, #000 310px);
+  }
+}
+@media print, (forced-colors: active) {
+  .site-background { display: none; }
+}
+.accent-group { display: grid; gap: 4px; min-width: 0; }
+.accent-group .accent-option { min-width: 0; overflow-wrap: anywhere; }
+.accent-check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-inline-start: auto;
+  color: var(--color-teal-700);
+}
+.accent-group:first-child .accent-heading { display: none; }
+.accent-heading {
+  margin-top: 4px;
+  padding: 10px 10px 0;
+  border-top: 1px solid var(--color-slate-200);
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--color-slate-500);
+}
+/* 手機直式與橫向觸控短螢幕維持原本的單欄。 */
+@media (min-width: 768px) and (hover: hover), (min-width: 768px) and (min-height: 601px) {
+  .accent-menu .accent-popover {
+    width: min(32rem, calc(100vw - 126px));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 21px;
+    padding: 12px;
+  }
+  .accent-group { position: relative; align-content: start; }
+  .accent-group + .accent-group::before {
+    content: '';
+    position: absolute;
+    inset: 4px auto 4px -11px;
+    width: 1px;
+    background: var(--color-slate-200);
+  }
+  .accent-group:first-child .accent-heading { display: block; }
+  .accent-heading {
+    margin: 0;
+    padding: 4px 10px 6px;
+    border-top: 0;
+    letter-spacing: .04em;
+  }
+}
+.swatch-waves {
+  background: repeating-radial-gradient(ellipse 140% 90% at 15% 110%, var(--color-teal-600) 0 1px, transparent 1.5px 4px),var(--field);
+}
+.swatch-glass {
+  background: radial-gradient(circle at 58% 42%, var(--field) 15%, var(--color-teal-700) 32%, transparent 38%), linear-gradient(140deg,var(--color-teal-600),var(--color-teal-100));
+}
+.swatch-stars {
+  background: radial-gradient(circle at 25% 35%,currentColor 1.5px,transparent 2px),
+    radial-gradient(circle at 50% 70%,currentColor 1px,transparent 1.5px),
+    radial-gradient(circle at 76% 25%,currentColor 2px,transparent 2.5px),var(--color-teal-100);
+}
+.swatch-static { background: linear-gradient(140deg,var(--color-slate-200),var(--field)); }

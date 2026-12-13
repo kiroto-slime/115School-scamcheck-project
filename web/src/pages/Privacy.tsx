@@ -1,3 +1,4 @@
+import { Disclosure } from '../components/Disclosure'
 import { studyMessage } from './studyMessages'
 import { useLanguage, tc } from '../language'
 import { useState } from 'react'
@@ -9,7 +10,7 @@ function RemoveOpinion() {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
-  return <details>
+  return <Disclosure>
     <summary>{t('用刪除碼移除心得')}</summary>
     <form className="mt-3 space-y-3" onSubmit={async event => {
       event.preventDefault()
@@ -28,7 +29,7 @@ function RemoveOpinion() {
       <button className="btn-secondary" disabled={busy}>{t('刪除這則心得')}</button>
       {message && <p role="status">{message}</p>}
     </form>
-  </details>
+  </Disclosure>
 }
 
 export default function Privacy() {

@@ -143,6 +143,177 @@ test('研究測驗流程：同意 → 前測 → 輔助 → 後測', async ({ pa
   await noHorizontalOverflow(page)
 })
 
+test('分頁圖示與品牌盾牌同步切換配色，重載後沿用', async ({ page }, info) => {
+  test.skip(info.project.name !== 'Desktop', '六種配色共用同一個圖示來源')
+  await page.goto('/')
+  const icon = page.locator('link[rel="icon"]')
+  const logo = page.locator('.brand-symbol img')
+  const box = page.locator('.brand-symbol')
+  await expect(logo).toBeVisible()
+  const original = await icon.getAttribute('href')
+  const files = new Set([original])
+  const originalFill = await box.evaluate(el => getComputedStyle(el).backgroundImage)
+  for (const name of ['海洋藍', '紫羅蘭', '暖陽橘', '黑白', '櫻花粉']) {
+    await page.getByRole('button', { name: /^配色主題：/ }).click()
+    await page.getByRole('menuitemradio', { name }).click()
+    await expect(icon).not.toHaveAttribute('href', original!)
+    const href = await icon.getAttribute('href')
+    await expect(logo).toHaveAttribute('src', href!)
+    expect(await logo.evaluate(async img => {
+      await (img as HTMLImageElement).decode()
+      return (img as HTMLImageElement).naturalWidth
+    })).toBeGreaterThan(0)
+    expect(await box.evaluate(el => getComputedStyle(el).backgroundImage)).not.toEqual(originalFill)
+    files.add(href)
+  }
+  expect(files.size).toBe(6)
+  const selected = await icon.getAttribute('href')
+  await page.reload()
+  await expect(icon).toHaveAttribute('href', selected!)
+  await expect(logo).toHaveAttribute('src', selected!)
+  await page.getByRole('button', { name: /^配色主題：/ }).click()
+  await page.getByRole('menuitemradio', { name: /青綠/ }).click()
+  await expect(icon).toHaveAttribute('href', original!)
+  await expect(logo).toHaveAttribute('src', original!)
+})
+
+test('配色與背景在桌面左右並排，手機直列，各用一個勾顯示選擇', async ({ page }, info) => {
+  test.skip(info.project.name !== 'Desktop', '一次驗證桌面與窄螢幕')
+  await page.goto('/')
+  await page.getByRole('button', { name: /^配色主題：/ }).click()
+  const menu = page.getByRole('menu', { name: '配色主題' })
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 800 })
+    const left = (await menu.getByRole('group', { name: '配色主題' }).boundingBox())!
+    const right = (await menu.getByRole('group', { name: '背景樣式' }).boundingBox())!
+    if (width === 1280) {
+      expect(right.x).toBeGreaterThan(left.x + left.width)
+      expect(right.y).toBeCloseTo(left.y)
+    } else {
+      expect(right.y).toBeGreaterThan(left.y + left.height)
+      expect(right.x).toBeCloseTo(left.x)
+    }
+    await expect(menu.getByRole('menuitemradio', { checked: true }).locator('svg')).toHaveCount(2)
+    await expect(menu).not.toContainText('使用中')
+    await noHorizontalOverflow(page)
+  }
+})
+
+test('配色選單可獨立切換背景、重新載入後保留且不攔截操作', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const palette = page.getByRole('button', { name: /^配色主題：/ })
+  const canvas = page.locator('canvas.site-background')
+  await expect(canvas).toHaveAttribute('data-style', 'glass', { timeout: 3000 })
+  await expect(canvas).toHaveCSS('pointer-events', 'none')
+  await expect(canvas).toHaveAttribute('aria-hidden', 'true')
+  for (const [name, style] of [['防偽波紋', 'waves'], ['查核星圖', 'stars']]) {
+    await palette.click()
+    await page.getByRole('menuitemradio', { name }).click()
+    await expect(canvas).toHaveAttribute('data-style', style)
+    await expect(page.getByRole('menu')).toHaveCount(0)
+  }
+  await palette.click()
+  await page.getByRole('menuitemradio', { name: '海洋藍' }).click()
+  await page.reload()
+  await expect(canvas).toHaveAttribute('data-style', 'stars')
+  await expect(palette).toHaveAccessibleName(/海洋藍/)
+  await palette.click()
+  await expect(page.getByRole('menuitemradio', { name: /查核星圖/ })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('menuitemradio', { name: '靜態背景' }).click()
+  await expect(canvas).toHaveCount(0)
+  await page.getByRole('link', { name: '開始防詐查核' }).click()
+  await expect(page).toHaveURL(/\/check$/)
+  await expect(canvas).toHaveCount(0)
+  await noHorizontalOverflow(page)
+})
+
+test('首頁動效只在首次滑入時顯示，兩題預設展開且可獨立收合', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 })
+  await page.goto('/')
+  const questions = page.locator('.guide-pair.qa details')
+  const first = questions.first()
+  await expect(page.locator('.guide-pair.qa details[open]')).toHaveCount(2)
+  await expect(page.locator('.guide-pair.more details:not([open])')).toHaveCount(2)
+  await expect(first).toHaveCSS('opacity', '0')
+  await first.locator('summary').evaluate(el => el.scrollIntoView({ block: 'end' }))
+  await expect(first).toHaveCSS('opacity', '1')
+  await first.locator('summary').press('Enter')
+  await expect(first).toHaveJSProperty('open', false)
+  await expect(questions.last()).toHaveJSProperty('open', true)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(first).not.toBeInViewport()
+  await expect(first).toHaveCSS('opacity', '1')
+  await noHorizontalOverflow(page)
+})
+
+test('手機首頁動效在瀏覽器工具列收起時仍會漸入，且保留起始延遲', async ({ page }, info) => {
+  test.skip(info.project.name !== 'Desktop', '固定窄螢幕尺寸模擬工具列收合')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 375, height: 750 })
+  await page.goto('/')
+  const first = page.locator('.guide-pair.qa details').first()
+  await expect(first).toHaveAttribute('data-waiting', '')
+  // 同一幀先捲動再改變可視高度，模擬手機瀏覽器收起底列。
+  const sample = await first.evaluate(async el => {
+    window.scrollTo(0, el.getBoundingClientRect().top - innerHeight * .4)
+    window.dispatchEvent(new Event('resize'))
+    for (let i = 0; i < 30 && el.hasAttribute('data-waiting'); i++) {
+      await new Promise(requestAnimationFrame)
+    }
+    const animation = el.getAnimations().find(a => a instanceof CSSAnimation && a.animationName === 'home-arrive')
+    if (!animation) return null
+    animation.currentTime = 220
+    return { delay: animation.effect!.getTiming().delay, opacity: Number(getComputedStyle(el).opacity) }
+  })
+  expect(sample).not.toBeNull()
+  expect(sample!.delay).toBeGreaterThanOrEqual(70)
+  expect(sample!.opacity).toBeGreaterThan(0)
+  expect(sample!.opacity).toBeLessThan(.5)
+  await expect(first).toHaveCSS('opacity', '1')
+})
+
+test('大螢幕還沒捲動就收起兩題，頁面縮短後仍能讀到下排卡片', async ({ page }, info) => {
+  test.skip(info.project.name !== 'Desktop', '需同時容納兩欄的寬螢幕')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1480, height: 1190 })
+  await page.goto('/')
+  const last = page.locator('.guide-pair.more details').last()
+  await expect(last).toHaveCSS('opacity', '0')
+  for (const summary of await page.locator('.guide-pair.qa summary').all()) await summary.click()
+  await expect(page.locator('.guide-pair.qa details[open]')).toHaveCount(0)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  await expect(last).toHaveCSS('opacity', '1')
+})
+
+test('查核頁動效不延遲顯示，可反向收合並尊重減少動態設定', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/check')
+  const settings = page.locator('#service-settings')
+  await expect(settings).toHaveCSS('opacity', '1')
+  await expect(page.locator('#research-consent')).toHaveJSProperty('open', true)
+  // 直接將展開動畫移到中途再反向點按，避免依賴瀏覽器的執行速度。
+  const toggle = () => settings.evaluate(el => {
+    const summary = el.querySelector('summary')!
+    summary.click()
+    const animation = el.getAnimations({ subtree: true }).find(a =>
+      a.effect instanceof KeyframeEffect && a.effect.getKeyframes().some(frame => 'height' in frame))
+    if (!animation) return false
+    animation.currentTime = Number(animation.effect!.getComputedTiming().endTime) / 2
+    summary.click()
+    return true
+  })
+  expect(await toggle()).toBe(true)
+  await expect(settings).toHaveJSProperty('open', false)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await toggle()).toBe(false)
+  await expect(settings).toHaveJSProperty('open', true)
+  await expect(page.getByLabel(/送至 Cofacts/)).toBeVisible()
+  await page.goto('/')
+  await expect(page.locator('.guide-pair.qa details').first()).toHaveCSS('opacity', '1')
+})
+
 test('首頁輪播可手動切換，手機底列跟隨網址並保留查核草稿', async ({ page }, info) => {
   test.skip(info.project.name !== 'Desktop', '同一情境依序核對桌面與 375px 手機')
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -251,9 +422,22 @@ test('手機工具列收合後，底列按鈕下緣點一次就能切頁', async
 })
 
 test('導覽選單可用觸控操作（不依賴 hover）', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   const menu = page.getByRole('button', { name: '選單' })
-  if (await menu.isVisible()) await menu.click() // 窄螢幕：漢堡選單；寬螢幕：左側導覽列
+  if (await menu.isVisible()) {
+    const panel = page.locator('.mobile-nav')
+    await menu.click()
+    await expect(panel).toHaveCSS('transition-duration', /0\.3775s/)
+    await expect(panel).toHaveCSS('opacity', '1')
+    await panel.getByRole('link').first().focus()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeFocused()
+    await expect(panel).toHaveJSProperty('inert', true)
+    await expect(panel).toHaveCSS('transition-duration', /0\.275s/)
+    await expect(panel).toBeHidden()
+    await menu.click()
+  }
   await expect(page.locator('nav[aria-label="主選單"] a[href="/admin"]')).toHaveCount(0)
   await page.locator('nav[aria-label="主選單"]:visible').getByRole('link', { name: '隱私與說明' }).click()
   await expect(page.getByRole('heading', { name: '隱私與研究說明', level: 1 })).toBeVisible()

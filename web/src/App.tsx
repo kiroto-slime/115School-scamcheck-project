@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { FloatingTools } from './components/FloatingTools'
 import { AccentMenu } from './components/AccentMenu'
+import { SiteBackground } from './components/SiteBackground'
 import { Navigation } from './components/Navigation'
 import { MobileTabBar } from './components/MobileTabBar'
 import { ChatPanel } from './components/ChatPanel'
@@ -17,7 +18,7 @@ import SiteFeedback from './pages/SiteFeedback'
 import Admin from './pages/Admin'
 import History from './pages/History'
 import Game from './pages/Game'
-import { useTheme } from './prefs'
+import { brandIcon, useAccent, useBackground, useTheme } from './prefs'
 import { useLanguage } from './language'
 import { LanguageMenu } from './components/LanguageMenu'
 import { pageHead, SOURCE_URL } from './pageMetadata'
@@ -60,6 +61,8 @@ function navigationLayout() {
 
 function Site() {
   const { lang, t } = useLanguage()
+  const appearance = useBackground()
+  const palette = useAccent()
   const [open, setOpen] = useState(false)
   const [ballEnabled, setBallEnabled] = useState(() => {
     try { return localStorage.getItem('mobileSupportBall') === 'on' } catch { return false }
@@ -143,7 +146,7 @@ function Site() {
   }, [loc.pathname, feedbackVisit])
 
   useEffect(() => {
-    if (!hasMobileTabs || !open) return
+    if (!open) return
     const closeMenu = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       setOpen(false)
@@ -151,7 +154,7 @@ function Site() {
     }
     window.addEventListener('keydown', closeMenu)
     return () => window.removeEventListener('keydown', closeMenu)
-  }, [hasMobileTabs, open])
+  }, [open])
 
   useEffect(() => {
     const measure = () => document.documentElement.style.setProperty('--topbar-height', `${header.current?.offsetHeight ?? 64}px`)
@@ -164,11 +167,12 @@ function Site() {
 
   return (
     <div className={`app-shell ${pinned ? 'nav-pinned' : 'nav-auto'} ${peek ? 'nav-peek' : ''}${hasMobileTabs ? ' has-mobile-tabs' : ''}`}>
+      {appearance.background !== 'static' && <SiteBackground variant={appearance.background} still={currentPage === '/game'} />}
       <header ref={header} className="topbar">
         <div className="topbar-content">
           <div className="brand-controls">
             <Link to="/" className="brand">
-            <span className="brand-symbol"><img src="/favicon.svg" alt="" /></span>
+            <span className="brand-symbol"><img src={brandIcon(palette.accent)} alt="" /></span>
             {t('識詐數據庫')}
             </Link>
             <button className="header-button sidebar-toggle" aria-controls="sidebar-panel" aria-pressed={!pinned}
@@ -179,7 +183,7 @@ function Site() {
             </button>
           </div>
           <div className="flex items-center gap-1">
-            <AccentMenu />
+            <AccentMenu {...palette} {...appearance} />
             <ThemeButton />
             <button
               ref={mobileMenuButton}
@@ -189,7 +193,11 @@ function Site() {
               aria-label={open ? t('關閉選單') : t('開啟選單')}
               onClick={() => setOpen((v) => !v)}
             >
-              <Icon d={open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} />
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 7h16" />
+                <path d="M4 12h16" />
+                <path d="M4 17h16" />
+              </svg>
             </button>
           </div>
         </div>

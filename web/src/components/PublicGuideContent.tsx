@@ -20,17 +20,33 @@ export function ParcelGuideContent({ t }: Props) {
   )
 }
 
+/** 首頁卡片與啟用互動前的靜態頁共用同一份完整問答。 */
+export function publicFaqText(t: Props['t']) {
+  return {
+    heading: t('查核常見問題'),
+    link: {
+      question: t('查不到紀錄，這個連結就能點嗎？'),
+      answer: t('新的詐騙網址可能還沒列入 165 涉詐網站公開名單。勾選 Cofacts 時，網站也會比對已有的公開查核訊息。即使都查不到，仍可能有風險，請先從你平常使用的 App 或官方網站核對。'),
+    },
+    privacy: {
+      question: t('我上傳的截圖會傳給誰？'),
+      answer: t('送出時，截圖會先傳到本站處理。只有勾選 Gemini 分析時，網站才會把圖片送給 Google。關閉這個選項後，你可以在「補充文字」貼上圖中的文字來查核。上傳前請先遮住姓名、電話和驗證碼。'),
+    },
+  }
+}
+
 export function PublicFaq({ t }: Props) {
+  const { heading, link, privacy } = publicFaqText(t)
   return (
     <section className="card home-disclosure" aria-labelledby="check-faq-title">
-      <h2 id="check-faq-title">{t('查核常見問題')}</h2>
+      <h2 id="check-faq-title">{heading}</h2>
       <details className="border-b border-slate-200">
-        <summary className="min-h-11 py-3 font-medium">{t('查不到紀錄，這個連結就能點嗎？')}</summary>
-        <p className="pb-3">{t('新的詐騙網址可能還沒列入 165 涉詐網站公開名單。勾選 Cofacts 時，網站也會比對已有的公開查核訊息。即使都查不到，仍可能有風險，請先從你平常使用的 App 或官方網站核對。')}</p>
+        <summary className="min-h-11 py-3 font-medium">{link.question}</summary>
+        <p className="pb-3">{link.answer}</p>
       </details>
       <details>
-        <summary className="min-h-11 py-3 font-medium">{t('我上傳的截圖會傳給誰？')}</summary>
-        <p>{t('送出時，截圖會先傳到本站處理。只有勾選 Gemini 分析時，網站才會把圖片送給 Google。關閉這個選項後，你可以在「補充文字」貼上圖中的文字來查核。上傳前請先遮住姓名、電話和驗證碼。')}</p>
+        <summary className="min-h-11 py-3 font-medium">{privacy.question}</summary>
+        <p>{privacy.answer}</p>
       </details>
     </section>
   )

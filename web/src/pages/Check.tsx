@@ -1,3 +1,4 @@
+import { Disclosure } from '../components/Disclosure'
 import { useLanguage } from '../language'
 import { checkMessage } from '../checkMessages'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
@@ -405,7 +406,7 @@ export default function Check() {
           {t('沒有勾選「協助校內研究」時，分析結果（不含原文）保存 30 天後自動刪除。')}<Link to="/privacy">{t('詳細說明')}</Link>
         </p>
         <p className="text-xs text-slate-500">{t('外部查詢只會送至已勾選的服務，可展開下方設定調整。圖片、影片只有勾選 Gemini 時才會送到 Google，請勿上傳他人隱私。')}</p>
-        <details className="setting-disclosure" id="service-settings">
+        <Disclosure className="setting-disclosure" id="service-settings">
           <summary><span className="disclosure-label">{t('查核設定')}<span className="disclosure-hint">{t('服務與 AI 模型')}</span></span></summary>
           <div className="disclosure-content">
             {health && !aiAvailable && <p className="text-sm">{t('AI 分析未啟用。查核圖片或影片時，請手動輸入文字。')}</p>}
@@ -437,9 +438,9 @@ export default function Check() {
           vtAvailable && { key: 'vt', label: t('VirusTotal 病毒掃描'), sends: ['網域'], to: t('VirusTotal（只查已有的掃描紀錄）'), checked: queryVt, onChange: setQueryVt, disabled: vtQ.blocked, chip: vtQ.chip },
         ].filter(Boolean) as ServiceOption[])} />
           </div>
-        </details>
+        </Disclosure>
         {/* 預設展開，讓「協助校內研究」預設勾選的狀態一眼看得到 */}
-        <details className="setting-disclosure" id="research-consent" open>
+        <Disclosure className="setting-disclosure" id="research-consent" open>
           <summary><span className="disclosure-label">{t('參與匿名研究（選填）')}</span></summary>
           <div className="disclosure-content space-y-3">
         <p className="text-sm font-medium">{t('不參與研究也能使用查核服務。')}</p>
@@ -461,7 +462,7 @@ export default function Check() {
         </label>
         {wasWithdrawn && !consentB && <p className="text-xs text-slate-500">{t('你先前已撤回研究同意，如要再次參與請自行勾選。')}</p>}
           </div>
-        </details>
+        </Disclosure>
       </fieldset>
 
       {consentNotice && <Alert kind="warn">{message(consentNotice)}</Alert>}

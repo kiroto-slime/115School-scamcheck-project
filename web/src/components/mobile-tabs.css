@@ -82,7 +82,7 @@
   .mobile-tabs svg { width: 1.125rem; height: 1.125rem; flex: none; }
   .has-mobile-tabs .floating-tools { bottom: max(calc(16px + env(safe-area-inset-bottom, 0px)), calc(var(--mobile-tabs-clearance) + 10px)); }
   .has-mobile-tabs .site-footer { padding-bottom: calc(28px + var(--mobile-tabs-clearance)); }
-  .has-mobile-tabs .mobile-nav.is-open { max-height: calc(100dvh - var(--topbar-height, 64px) - 24px - var(--mobile-tabs-clearance)); }
+  .has-mobile-tabs .mobile-nav { max-height: calc(100dvh - var(--topbar-height, 64px) - 24px - var(--mobile-tabs-clearance)); }
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
