@@ -211,7 +211,14 @@ summary:focus-visible { border-radius: 8px; }
 .nav-item:hover { background: var(--surface); color: var(--color-slate-800); text-decoration: none; }
 .nav-item.is-active { background: var(--surface); border-color: var(--color-slate-200); color: var(--color-teal-700); font-size: 1.0625rem; font-weight: 600; box-shadow: var(--panel-shadow); }
 .main-content { margin: 0 auto; width: 100%; max-width: 64rem; min-width: 0; flex: 1; padding: 32px 32px 48px; }
-.site-footer { padding: 20px 88px 28px; border-top: 1px solid var(--color-slate-200); color: var(--color-slate-500); text-align: center; }
+.site-footer {
+  padding: 20px 88px 28px;
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(to right, transparent 12%, var(--color-slate-200) 42% 58%, transparent 88%) 1;
+  color: var(--color-slate-600);
+  text-align: center;
+}
+.site-footer a { color: var(--color-teal-800); }
 .mobile-nav { display: none; }
 .mobile-menu-toggle { display: none; }
 .brand-controls { display: flex; align-items: center; gap: 12px; min-width: 0; }

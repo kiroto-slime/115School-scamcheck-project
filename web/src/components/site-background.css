@@ -8,8 +8,13 @@
   z-index: -1;
   opacity: .76;
 }
-.app-shell:has(.site-background) .site-footer {
-  background-color: color-mix(in srgb, var(--color-slate-50) 78%, transparent);
+.app-shell:has(.site-background:not([data-style="glass"])) .site-footer {
+  /* 只淡化文字後方的波紋和星點，避免手機底列預留空間影響漸層中心。 */
+  background-image: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--color-slate-50) 78%, transparent) 56%, transparent);
+  background-origin: content-box;
+  background-position: center;
+  background-size: min(100% + 144px, 68rem) calc(100% + 40px);
+  background-repeat: no-repeat;
 }
 /* 桌面導覽文字直接疊在底色上，逐漸降低靠近側欄的線條對比。 */
 @media (min-width: 768px) {
